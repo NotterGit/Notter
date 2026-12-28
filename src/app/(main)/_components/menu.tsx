@@ -16,9 +16,13 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuPortal,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Activity, Archive, Calendar, Download, FolderInput, History, MoreHorizontal, Pin, PinOff, Undo, Upload } from "lucide-react";
+import { Activity, Archive, Download, FileJson, FileText, FolderInput, MoreHorizontal, Pin, PinOff, Undo, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -41,8 +45,10 @@ import { formatLastEditTime, getCurrentEditTime } from "@/lib/last-edit-time";
 import { tiptapJsonToMarkdown } from "@/lib/editor/tiptap-to-markdown";
 import { convertBlockNoteToTiptap } from "@/lib/editor/migrate-blocknote";
 import { markdownToTiptapDoc } from "@/lib/editor/markdown-to-tiptap";
-import type { MenuProps } from "@/config/types/main.types";
+import type { DocumentTreeItem, MenuProps } from "@/config/types/main.types";
 import type { Org, User } from "@/config/types/api.types";
+import { DOCUMENT_MENU_ITEM_CLASS, DOCUMENT_MENU_SURFACE_CLASS } from "@/config/const/components.const";
+import { cn } from "@/lib/utils";
 
 export function Menu({ documentId }: MenuProps) {
   const router = useRouter();
@@ -75,7 +81,7 @@ export function Menu({ documentId }: MenuProps) {
     },
   });
 
-  const { data: doc } = useQuery<any>({
+  const { data: doc } = useQuery<DocumentTreeItem>({
     queryKey: ["document", documentId],
     queryFn: () => fetcher(API.DOCUMENTS.BY_ID(documentId, { userId: orgId })),
     enabled: Boolean(documentId && orgId),
@@ -301,156 +307,147 @@ export function Menu({ documentId }: MenuProps) {
   };
 
   const isPremiumUser = profile?.premium === 1 || profile?.premium === 2;
+  const createdAt = doc?.createdAt ?? doc?._creationTime;
+  const creatorName = doc?.userName || doc?.creatorName || "Пользователь";
+  const editorName = doc?.lastEditor || "—";
 
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button size="sm" variant="ghost" className="h-8 rounded-lg hover:bg-black/5 dark:hover:bg-white/10">
+          <Button size="sm" variant="ghost" aria-label="Действия с заметкой" className="h-8 rounded-lg hover:bg-black/5 dark:hover:bg-white/10">
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
-          className="w-72 rounded-2xl border-0 bg-white/95 p-1.5 shadow-2xl backdrop-blur-xl dark:bg-zinc-950/95"
+          className={cn(DOCUMENT_MENU_SURFACE_CLASS, "w-72 max-w-[calc(100vw-1rem)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto custom-scrollbar")}
           align="end"
           alignOffset={8}
+          collisionPadding={8}
           forceMount
         >
-          <DropdownMenuItem
-            onClick={onTogglePin}
-            className="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium gap-2.5 transition hover:bg-black/5 dark:hover:bg-white/10"
-          >
+          <DropdownMenuItem onSelect={onTogglePin} className={DOCUMENT_MENU_ITEM_CLASS}>
             {doc?.isPinned ? (
               <>
-                <PinOff className="h-4 w-4 text-muted-foreground" />
+                <PinOff className="text-muted-foreground" />
                 Открепить
               </>
             ) : (
               <>
-                <Pin className="h-4 w-4 text-muted-foreground" />
+                <Pin className="text-muted-foreground" />
                 Закрепить
               </>
             )}
           </DropdownMenuItem>
 
-
-          <DropdownMenuItem
-            onClick={onMove}
-            className="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium gap-2.5 transition hover:bg-black/5 dark:hover:bg-white/10"
-          >
-            <FolderInput className="h-4 w-4 text-muted-foreground" />
+          <DropdownMenuItem onSelect={onMove} className={DOCUMENT_MENU_ITEM_CLASS}>
+            <FolderInput className="text-muted-foreground" />
             Переместить
           </DropdownMenuItem>
 
-
           <DropdownMenuItem
-            onClick={() => auditModal.onOpen(documentId, doc?.title)}
-            className="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium gap-2.5 transition hover:bg-black/5 dark:hover:bg-white/10"
+            onSelect={() => auditModal.onOpen(documentId, doc?.title)}
+            className={DOCUMENT_MENU_ITEM_CLASS}
           >
-            <Activity className="h-4 w-4 text-muted-foreground" />
+            <Activity className="text-muted-foreground" />
             Журнал аудита
           </DropdownMenuItem>
 
-          <DropdownMenuSeparator className="my-1" />
+          {isPremiumUser && (
+            <>
+              <DropdownMenuSeparator className="my-1" />
 
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger className={DOCUMENT_MENU_ITEM_CLASS}>
+                  <Download className="text-muted-foreground" />
+                  Экспортировать
+                </DropdownMenuSubTrigger>
+                <DropdownMenuPortal>
+                  <DropdownMenuSubContent
+                    className={cn(DOCUMENT_MENU_SURFACE_CLASS, "z-[100000] w-48 max-w-[calc(100vw-1rem)]")}
+                    sideOffset={4}
+                    collisionPadding={8}
+                  >
+                    <DropdownMenuItem onSelect={downloadJson} className={DOCUMENT_MENU_ITEM_CLASS}>
+                      <FileJson className="text-muted-foreground" />
+                      JSON (.json)
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={downloadMd} className={DOCUMENT_MENU_ITEM_CLASS}>
+                      <FileText className="text-muted-foreground" />
+                      Markdown (.md)
+                    </DropdownMenuItem>
+                  </DropdownMenuSubContent>
+                </DropdownMenuPortal>
+              </DropdownMenuSub>
+
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger className={DOCUMENT_MENU_ITEM_CLASS}>
+                  <Upload className="text-muted-foreground" />
+                  Импортировать
+                </DropdownMenuSubTrigger>
+                <DropdownMenuPortal>
+                  <DropdownMenuSubContent
+                    className={cn(DOCUMENT_MENU_SURFACE_CLASS, "z-[100000] w-48 max-w-[calc(100vw-1rem)]")}
+                    sideOffset={4}
+                    collisionPadding={8}
+                  >
+                    <DropdownMenuItem onSelect={() => setUploadModalType("json")} className={DOCUMENT_MENU_ITEM_CLASS}>
+                      <FileJson className="text-muted-foreground" />
+                      JSON (.json)
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => setUploadModalType("md")} className={DOCUMENT_MENU_ITEM_CLASS}>
+                      <FileText className="text-muted-foreground" />
+                      Markdown (.md)
+                    </DropdownMenuItem>
+                  </DropdownMenuSubContent>
+                </DropdownMenuPortal>
+              </DropdownMenuSub>
+            </>
+          )}
 
           {isAdmin && (
             <>
-              {!doc?.isAcrhived ? (
-                <DropdownMenuItem
-                  onClick={onArchive}
-                  className="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium gap-2.5 transition hover:bg-black/5 dark:hover:bg-white/10"
-                >
-                  <Archive className="h-4 w-4 text-muted-foreground" />
+              <DropdownMenuSeparator className="my-1" />
+              {!(doc?.isArchived ?? doc?.isAcrhived) ? (
+                <DropdownMenuItem onSelect={onArchive} className={DOCUMENT_MENU_ITEM_CLASS}>
+                  <Archive className="text-muted-foreground" />
                   Архивировать
                 </DropdownMenuItem>
               ) : (
-                <DropdownMenuItem
-                  onClick={onRestore}
-                  className="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium gap-2.5 transition hover:bg-black/5 dark:hover:bg-white/10"
-                >
-                  <Undo className="h-4 w-4 text-muted-foreground" />
+                <DropdownMenuItem onSelect={onRestore} className={DOCUMENT_MENU_ITEM_CLASS}>
+                  <Undo className="text-muted-foreground" />
                   Восстановить
                 </DropdownMenuItem>
               )}
-
-              <DropdownMenuSeparator className="my-1" />
-            </>
-          )}
-          
-          {isPremiumUser && (
-            <>
-              <DropdownMenuItem
-                onClick={downloadJson}
-                className="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium gap-2.5 transition hover:bg-black/5 dark:hover:bg-white/10"
-              >
-                <Download className="h-4 w-4 text-muted-foreground" /> Скачать JSON
-              </DropdownMenuItem>
-
-              <DropdownMenuItem
-                onSelect={() => setUploadModalType("json")}
-                className="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium gap-2.5 transition hover:bg-black/5 dark:hover:bg-white/10"
-              >
-                <Upload className="h-4 w-4 text-muted-foreground" /> Загрузить JSON
-              </DropdownMenuItem>
-
-              <DropdownMenuSeparator className="my-1" />
-
-              <DropdownMenuItem
-                onClick={downloadMd}
-                className="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium gap-2.5 transition hover:bg-black/5 dark:hover:bg-white/10"
-              >
-                <Download className="h-4 w-4 text-muted-foreground" /> Скачать Markdown
-              </DropdownMenuItem>
-
-              <DropdownMenuItem
-                onSelect={() => setUploadModalType("md")}
-                className="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium gap-2.5 transition hover:bg-black/5 dark:hover:bg-white/10"
-              >
-                <Upload className="h-4 w-4 text-muted-foreground" /> Загрузить Markdown
-              </DropdownMenuItem>
-
-              <DropdownMenuSeparator className="my-1" />
             </>
           )}
 
-          <div className="rounded-xl bg-black/[0.03] p-2.5 dark:bg-white/[0.04] space-y-2.5">
-            <div className="flex items-start gap-2.5">
-              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                <Calendar className="h-3.5 w-3.5" />
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col">
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-[11px] font-medium text-muted-foreground">Создана</span>
-                  <span className="text-[10px] text-muted-foreground/70 font-mono">
-                    {doc?._creationTime ? formatLastEditTime(doc._creationTime) : "—"}
-                  </span>
-                </div>
-                <span className="truncate text-xs font-semibold text-foreground" title={doc?.userName || doc?.creatorName || "Пользователь"}>
-                  {doc?.userName || doc?.creatorName || "Пользователь"}
-                </span>
-              </div>
-            </div>
+          <DropdownMenuSeparator className="my-1" />
 
-            <div className="h-px bg-black/[0.04] dark:bg-white/[0.06]" />
-
-            <div className="flex items-start gap-2.5">
-              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                <History className="h-3.5 w-3.5" />
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col">
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-[11px] font-medium text-muted-foreground">Изменена</span>
-                  <span className="text-[10px] text-muted-foreground/70 font-mono">
-                    {doc?.lastEditTime ? formatLastEditTime(doc.lastEditTime) : "—"}
-                  </span>
-                </div>
-                <span className="truncate text-xs font-semibold text-foreground" title={doc?.lastEditor || "—"}>
-                  {doc?.lastEditor || "—"}
-                </span>
-              </div>
+          <dl className="space-y-2 rounded-xl p-2.5 text-xs">
+            <div className="flex items-start justify-between gap-3">
+              <dt className="text-[11px] font-medium text-muted-foreground">Создана</dt>
+              <dd className="min-w-0 text-right">
+                <div className="break-words font-semibold text-foreground">{creatorName}</div>
+                {createdAt && (
+                  <div className="mt-0.5 text-[10px] text-muted-foreground tabular-nums" title={formatLastEditTime(createdAt)}>
+                    {formatLastEditTime(createdAt, "compact")}
+                  </div>
+                )}
+              </dd>
             </div>
-          </div>
+            <div className="flex items-start justify-between gap-3">
+              <dt className="text-[11px] font-medium text-muted-foreground">Изменена</dt>
+              <dd className="min-w-0 text-right">
+                <div className="break-words font-semibold text-foreground">{editorName}</div>
+                {doc?.lastEditTime && (
+                  <div className="mt-0.5 text-[10px] text-muted-foreground tabular-nums" title={formatLastEditTime(doc.lastEditTime)}>
+                    {formatLastEditTime(doc.lastEditTime, "compact")}
+                  </div>
+                )}
+              </dd>
+            </div>
+          </dl>
         </DropdownMenuContent>
       </DropdownMenu>
 

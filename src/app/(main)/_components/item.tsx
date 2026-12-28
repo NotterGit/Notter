@@ -3,6 +3,7 @@
 import Twemoji from "react-twemoji"
 import { Activity, Archive, ArrowRight, Calendar, Check, ChevronDown, ChevronRight, FolderInput, History, LucideIcon, MoreHorizontal, Pin, PinOff, Plus, Trash } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { DOCUMENT_MENU_ITEM_CLASS, DOCUMENT_MENU_SURFACE_CLASS } from "@/config/const/components.const"
 import { Skeleton } from "@/components/ui/skeleton"
 import { toast } from "react-hot-toast"
 import { useRouter } from "next/navigation"
@@ -302,8 +303,8 @@ export function Item({
                                 <MoreHorizontal className="h-4 w-4 text-muted-foreground"/>
                             </div>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent className="w-64 rounded-2xl border-0 bg-white/95 p-1.5 shadow-2xl backdrop-blur-xl dark:bg-zinc-950/95" align="start" side="right" forceMount>
-                            <DropdownMenuItem onClick={onTogglePin} className="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium gap-2.5 transition hover:bg-black/5 dark:hover:bg-white/10">
+                        <DropdownMenuContent className={cn(DOCUMENT_MENU_SURFACE_CLASS, "w-64")} align="start" side="right" forceMount>
+                            <DropdownMenuItem onClick={onTogglePin} className={DOCUMENT_MENU_ITEM_CLASS}>
                                 {isPinned ? (
                                     <>
                                         <PinOff className="h-4 w-4 text-muted-foreground"/>
@@ -316,7 +317,7 @@ export function Item({
                                     </>
                                 )}
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={onMove} className="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium gap-2.5 transition hover:bg-black/5 dark:hover:bg-white/10">
+                            <DropdownMenuItem onClick={onMove} className={DOCUMENT_MENU_ITEM_CLASS}>
                                 <FolderInput className="h-4 w-4 text-muted-foreground"/>
                                 Переместить
                             </DropdownMenuItem>
@@ -325,7 +326,7 @@ export function Item({
                                     e.stopPropagation();
                                     auditModal.onOpen(id, label);
                                 }}
-                                className="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium gap-2.5 transition hover:bg-black/5 dark:hover:bg-white/10"
+                                className={DOCUMENT_MENU_ITEM_CLASS}
                             >
                                 <Activity className="h-4 w-4 text-muted-foreground"/>
                                 Журнал аудита
@@ -333,7 +334,7 @@ export function Item({
 
                             {isAdmin && (
                                 <>
-                                    <DropdownMenuItem onClick={onArchive} className="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium gap-2.5 transition hover:bg-black/5 dark:hover:bg-white/10">
+                                    <DropdownMenuItem onClick={onArchive} className={DOCUMENT_MENU_ITEM_CLASS}>
                                         <Archive className="h-4 w-4 text-muted-foreground"/>
                                         Архивировать
                                     </DropdownMenuItem>

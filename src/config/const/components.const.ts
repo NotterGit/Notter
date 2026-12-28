@@ -42,3 +42,6 @@ export const DROPZONE_ERROR_MESSAGES = {
 export const TOUCH_INPUT_MEDIA_QUERY = "(pointer: coarse)"
 export const MOBILE_TOAST_MEDIA_QUERY = "(max-width: 768px), (pointer: coarse)"
 export const TOAST_Z_INDEX = 2147483647
+
+export const DOCUMENT_MENU_SURFACE_CLASS = "rounded-2xl border-0 bg-white/95 p-1.5 shadow-2xl backdrop-blur-xl dark:bg-zinc-950/95 motion-reduce:animate-none";
+export const DOCUMENT_MENU_ITEM_CLASS = "cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium gap-2.5 transition-colors hover:bg-black/5 dark:hover:bg-white/10 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring motion-reduce:transition-none";
