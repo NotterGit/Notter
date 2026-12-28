@@ -39,7 +39,7 @@ export function IframeModal({ iframeUrl, compact = false }: IframeModalProps) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button
-          className={compact ? "h-9" : "mt-3 h-9 w-full rounded-xl text-xs"}
+          className={compact ? "h-9" : "h-9 w-full border-0 text-xs lg:mt-3 lg:rounded-xl max-lg:rounded-none"}
           size="sm"
           variant={compact ? "ghost" : "outline"}
         >

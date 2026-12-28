@@ -202,16 +202,16 @@ export default function ProfilePage({ kind, slug }: ProfilePageComponentProps) {
   return (
     <>
       <Navbar />
-      <div className="page-glow min-h-screen px-3 pb-12 pt-20 sm:px-4">
+      <div className="page-glow min-h-screen pt-14 lg:pt-20 lg:px-4 lg:pb-12">
         <div className="relative mx-auto w-full max-w-[1380px]">
-          <BackButton className="mb-4 2xl:absolute 2xl:-left-14 2xl:top-0 2xl:mb-0" />
-          <div className="rounded-3xl bg-card/70 p-3 shadow-sm sm:p-4">
+          <BackButton className="lg:mb-4 max-lg:absolute max-lg:left-3 max-lg:top-3 2xl:absolute 2xl:-left-14 2xl:top-0 2xl:mb-0" />
+          <div className="lg:rounded-3xl bg-card/70 p-3 shadow-sm sm:p-4 max-lg:pt-0">
             <ProfileImage
               key={profileCover ?? images.DEFAULTS.COVER}
               url={profileCover}
               fallback={images.DEFAULTS.COVER}
               sizes="(min-width: 1400px) 1348px, 100vw"
-              className="relative h-36 overflow-hidden rounded-2xl bg-muted sm:h-52 lg:h-64"
+              className="relative h-36 overflow-hidden max-sm:-mx-3 sm:max-lg:-mx-4 lg:rounded-2xl bg-muted sm:h-52 lg:h-64"
             />
 
             <header className="flex flex-col items-start gap-3 py-4 md:flex-row md:items-center md:justify-between">

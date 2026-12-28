@@ -275,14 +275,14 @@ export default function DocumentIdPage({ params }: DocumentIdPageProps) {
   const isArchived = Boolean(document.isArchived || document.isAcrhived)
 
   return (
-    <div className="relative pb-40">
+    <div className="relative lg:pb-40">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="pointer-events-none absolute -left-16 top-16 h-48 w-48 rounded-full bg-logo-yellow/10 blur-3xl" />
         <div className="pointer-events-none absolute -right-12 bottom-12 h-56 w-56 rounded-full bg-logo-cyan/8 blur-3xl" />
       </div>
 
-      <main className="mx-auto w-full max-w-5xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[1536px] px-4 py-6 sm:px-8 sm:py-10 transition-all">
-        <section className="relative overflow-visible rounded-2xl bg-card shadow-sm transition-all focus-within:ring-2 focus-within:ring-primary/20">
+      <main className="mx-auto w-full max-w-5xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[1536px] lg:px-8 lg:py-10 transition-all">
+        <section className="relative overflow-visible lg:rounded-2xl bg-card shadow-sm transition-all">
           <CoverBanner
             coverUrl={document.coverImage ?? null}
             preview={isArchived}

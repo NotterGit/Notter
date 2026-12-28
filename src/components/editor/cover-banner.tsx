@@ -19,7 +19,7 @@ export function CoverBanner({
   const normalizedUrl = normalizeImageUrl(coverUrl) || coverUrl
 
   return (
-    <div className="group/cover relative h-48 sm:h-60 md:h-72 w-full overflow-hidden rounded-t-2xl border-b bg-muted/40 select-none transition-all">
+    <div className="group/cover relative h-48 sm:h-60 md:h-72 w-full overflow-hidden lg:rounded-t-2xl border-b bg-muted/40 select-none transition-all">
       <img
         src={normalizedUrl}
         alt="Обложка заметки"

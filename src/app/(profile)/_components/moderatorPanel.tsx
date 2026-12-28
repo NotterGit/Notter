@@ -208,7 +208,7 @@ export function ModeratorPanel({ user }: UserProps) {
     <>
       <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
         <DialogTrigger asChild>
-          <Button variant={"outline"} size={"icon"} className="h-8 w-8 rounded-lg border-border/70 bg-background/70 hover:bg-background">
+          <Button variant={"outline"} size={"icon"} className="h-8 w-8 rounded-lg border-0 bg-background/70 hover:bg-background">
             <Menu />
           </Button>
         </DialogTrigger>
