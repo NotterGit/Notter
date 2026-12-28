@@ -186,3 +186,46 @@ export function getTargetPlacement(
     targetOrder: prevSiblingIndex !== -1 ? prevSiblingIndex + 1 : siblings.length,
   };
 }
+
+export function getReorderUpdates(
+  movingDocs: DocumentTreeItem[],
+  targetParentId: string | undefined,
+  targetOrder: number,
+  childrenMap: Map<string, DocumentTreeItem[]>
+) {
+  const movingIds = new Set(movingDocs.map((doc) => doc._id));
+  const targetParentKey = targetParentId ?? "root";
+  const affectedParents = new Set(
+    movingDocs.map((doc) => doc.parentDocument || doc.parentDocumentId || "root")
+  );
+  affectedParents.add(targetParentKey);
+
+  return Array.from(affectedParents).flatMap((parentKey) => {
+    const currentSiblings = childrenMap.get(parentKey) || [];
+    const nextSiblings = currentSiblings.filter((doc) => !movingIds.has(doc._id));
+
+    if (parentKey === targetParentKey) {
+      const clampedOrder = Math.max(0, Math.min(targetOrder, nextSiblings.length));
+      nextSiblings.splice(clampedOrder, 0, ...movingDocs);
+    }
+
+    // Pinned notes are always shown before unpinned notes, regardless of their stored order.
+    const visibleSiblings = [
+      ...nextSiblings.filter((doc) => doc.isPinned),
+      ...nextSiblings.filter((doc) => !doc.isPinned),
+    ];
+
+    if (
+      visibleSiblings.length === currentSiblings.length &&
+      visibleSiblings.every((doc, index) => doc._id === currentSiblings[index]._id)
+    ) {
+      return [];
+    }
+
+    return nextSiblings.map((doc, index) => ({
+      id: doc._id,
+      order: index,
+      parentDocument: parentKey === "root" ? null : parentKey,
+    }));
+  });
+}

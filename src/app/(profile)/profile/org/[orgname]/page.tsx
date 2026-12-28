@@ -1,25 +1,10 @@
-import type { Metadata } from "next"
+import { redirect } from "next/navigation"
 
-import { getOrgByUsername } from "@/api/org"
+import { pages } from "@/config/routing/pages.route"
 import type { OrgProps } from "@/config/types/profile.types"
 
-import ProfilePage from "../../../_components/profile-page"
-
-export async function generateMetadata({ params }: OrgProps): Promise<Metadata> {
-  const { orgname } = await params
-  const profile = await getOrgByUsername(orgname)
-
-  if (!profile) {
-    return { title: "Page not found" }
-  }
-
-  return {
-    title: profile.name || profile.username || "Profile",
-  }
-}
-
-export default async function OrganizationProfilePage({ params }: OrgProps) {
+export default async function LegacyOrganizationProfilePage({ params }: OrgProps) {
   const { orgname } = await params
 
-  return <ProfilePage kind="org" slug={orgname} />
+  redirect(pages.PROFILE(true, orgname))
 }

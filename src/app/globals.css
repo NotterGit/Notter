@@ -9,8 +9,8 @@
 
 @utility page-glow {
   background-image:
-    radial-gradient(ellipse 35rem 28rem at 5% 10%, color-mix(in srgb, #ffe57f 11%, transparent), transparent 100%),
-    radial-gradient(ellipse 38rem 30rem at 98% 35%, color-mix(in srgb, #2bd8fd 8%, transparent), transparent 100%);
+    radial-gradient(ellipse 25rem 21rem at 5% 10%, color-mix(in srgb, #ffe57f 6%, transparent), transparent 100%),
+    radial-gradient(ellipse 27rem 22rem at 98% 35%, color-mix(in srgb, #2bd8fd 4%, transparent), transparent 100%);
 }
 
 html,

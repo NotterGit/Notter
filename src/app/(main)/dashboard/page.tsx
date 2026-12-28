@@ -76,8 +76,8 @@ export default function Dashboard() {
     
     return (
         <div className="relative flex h-full items-center justify-center overflow-hidden px-4 py-6 sm:px-8">
-            <div className="pointer-events-none absolute -left-16 top-16 h-64 w-64 rounded-full bg-logo-yellow/20 blur-3xl" />
-            <div className="pointer-events-none absolute -right-12 bottom-12 h-72 w-72 rounded-full bg-logo-cyan/15 blur-3xl" />
+            <div className="pointer-events-none absolute -left-16 top-16 h-48 w-48 rounded-full bg-logo-yellow/10 blur-3xl" />
+            <div className="pointer-events-none absolute -right-12 bottom-12 h-56 w-56 rounded-full bg-logo-cyan/8 blur-3xl" />
             <section className="relative z-10 w-full max-w-3xl rounded-3xl bg-white/70 p-6 text-center shadow-2xl backdrop-blur-xl dark:bg-zinc-950/70 sm:p-10">
                 <Image 
                     src={images.ILLUSTRATIONS.EMPTY}

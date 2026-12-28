@@ -19,6 +19,6 @@ export const pages = {
     `${pages.DOCUMENT(id, isShort, shortId)}/iframe`,
   DOCUMENT_IFRAME_URL: (origin: string, id: string, isShort?: boolean, shortId?: string) =>
     getAbsoluteUrl(origin, pages.DOCUMENT_IFRAME(id, isShort, shortId)),
-  PROFILE: (team: boolean, id: string) => (team ? `/profile/org/${id}` : `/profile/${id}`),
+  PROFILE: (team: boolean, id: string) => `/profile/${encodeURIComponent(id)}${team ? "?org" : ""}`,
   PROFILE_URL: (origin: string, team: boolean, id: string) => getAbsoluteUrl(origin, pages.PROFILE(team, id)),
 }

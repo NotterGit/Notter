@@ -40,6 +40,12 @@ export interface UsernameProps {
   }>;
 }
 
+export interface ProfilePageProps extends UsernameProps {
+  searchParams: Promise<{
+    org?: string | string[];
+  }>;
+}
+
 export interface ProfilePageComponentProps {
   kind: "user" | "org";
   slug: string;

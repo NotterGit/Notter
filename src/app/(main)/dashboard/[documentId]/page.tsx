@@ -6,7 +6,7 @@ import { useAuth, useOrganization, useUser } from "@clerk/nextjs"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import toast from "react-hot-toast"
 
-import { Skeleton } from "@/components/ui/skeleton"
+import { LoadingBulb } from "@/components/ui/loading-bulb"
 import Error404 from "@/app/not-found"
 import { isValidDocumentId } from "@/lib/document-id"
 import { getCurrentEditTime } from "@/lib/last-edit-time"
@@ -43,7 +43,7 @@ export default function DocumentIdPage({ params }: DocumentIdPageProps) {
   const avatar = user?.imageUrl || ""
   const username = user?.username || ""
 
-  const { data: document, isLoading: isDocumentLoading } = useQuery<DocumentTreeItem | null>({
+  const { data: document, isLoading: isDocumentLoading, isError: documentError } = useQuery<DocumentTreeItem | null>({
     queryKey: ["document", normalizedDocumentId],
     queryFn: () => fetcher(API.DOCUMENTS.BY_ID(normalizedDocumentId!)),
     enabled: Boolean(normalizedDocumentId && (isSignedIn || isLoaded)),
@@ -256,34 +256,14 @@ export default function DocumentIdPage({ params }: DocumentIdPageProps) {
     [normalizedDocumentId, orgId, isOrg, avatar, username, queryClient]
   )
 
-  if (normalizedDocumentId === null) {
+  if (normalizedDocumentId === null || (documentError && document === undefined)) {
     return <Error404 />
   }
 
   if (isDocumentLoading || document === undefined) {
     return (
-      <div className="relative overflow-hidden pb-40">
-        <div className="pointer-events-none absolute -left-16 top-16 h-64 w-64 rounded-full bg-logo-yellow/20 blur-3xl" />
-        <div className="pointer-events-none absolute -right-12 bottom-12 h-72 w-72 rounded-full bg-logo-cyan/15 blur-3xl" />
-
-        <main className="mx-auto w-full max-w-5xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[1536px] px-4 py-6 sm:px-8 sm:py-10 transition-all">
-          <section className="relative overflow-visible rounded-2xl bg-card shadow-sm">
-            <Skeleton className="h-48 sm:h-60 md:h-72 w-full rounded-t-2xl bg-muted/40" />
-            <div className="px-4 sm:px-6 md:px-10 pb-4 pt-6">
-              <Skeleton className="h-16 w-16 -mt-12 sm:-mt-14 mb-3 rounded-2xl bg-primary/10" />
-              <Skeleton className="h-10 w-[45%] rounded-xl bg-primary/8 mt-4" />
-            </div>
-            <div className="border-y bg-background/95 p-3">
-              <Skeleton className="h-7 w-full max-w-md rounded-lg bg-primary/8" />
-            </div>
-            <div className="space-y-3 px-4 sm:px-6 md:px-10 pt-3 pb-6 min-h-[350px]">
-              <Skeleton className="h-5 w-[85%] rounded-full bg-primary/8" />
-              <Skeleton className="h-5 w-[70%] rounded-full bg-primary/8" />
-              <Skeleton className="h-5 w-[60%] rounded-full bg-primary/8" />
-              <Skeleton className="h-5 w-[45%] rounded-full bg-primary/8" />
-            </div>
-          </section>
-        </main>
+      <div className="flex h-full items-center justify-center bg-background" role="status">
+        <LoadingBulb size={80} alt="Загрузка заметки" />
       </div>
     )
   }
@@ -297,8 +277,8 @@ export default function DocumentIdPage({ params }: DocumentIdPageProps) {
   return (
     <div className="relative pb-40">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="pointer-events-none absolute -left-16 top-16 h-64 w-64 rounded-full bg-logo-yellow/20 blur-3xl" />
-        <div className="pointer-events-none absolute -right-12 bottom-12 h-72 w-72 rounded-full bg-logo-cyan/15 blur-3xl" />
+        <div className="pointer-events-none absolute -left-16 top-16 h-48 w-48 rounded-full bg-logo-yellow/10 blur-3xl" />
+        <div className="pointer-events-none absolute -right-12 bottom-12 h-56 w-56 rounded-full bg-logo-cyan/8 blur-3xl" />
       </div>
 
       <main className="mx-auto w-full max-w-5xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[1536px] px-4 py-6 sm:px-8 sm:py-10 transition-all">

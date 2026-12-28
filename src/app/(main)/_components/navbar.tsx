@@ -22,26 +22,13 @@ export function Navbar({ isCollapsed, onResetWidth }: NavbarProps){
     const documentId = typeof params.documentId === "string" && isValidDocumentId(params.documentId)
       ? params.documentId
       : null
-    const { data: document, isLoading } = useQuery<any>({
+    const { data: document } = useQuery<any>({
       queryKey: ["document", documentId],
       queryFn: () => fetcher(API.DOCUMENTS.BY_ID(documentId!, { userId: ownerId })),
       enabled: Boolean(isSignedIn && documentId && ownerId),
     })
 
-    if (documentId === null) return null
-
-    if (isLoading || document === undefined) {
-        return (
-            <nav className="flex h-12 w-full items-center justify-between gap-x-2 border-b border-black/5 bg-background/80 px-4 backdrop-blur-md dark:border-white/10 dark:bg-zinc-950/80">
-                <Title.Skeleton/>
-                <div className="flex items-center gap-x-2">
-                    <Menu.Skeleton/>
-                </div>
-            </nav>
-        )
-    }
-
-    if (document === null) return null
+    if (documentId === null || !document) return null
     
     return (
         <>
