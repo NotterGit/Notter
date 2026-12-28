@@ -34,6 +34,7 @@ export const images = {
     EMPTY: "/images/empty.png",
     ERROR: "/images/error.svg",
     INSTALL_PWA: "/images/install-pwa.svg",
+    INSTALL_DESKTOP: "/images/install-desktop.webp",
     TODO: "/images/todo.png",
   },
   BADGES: {

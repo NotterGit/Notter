@@ -41,3 +41,5 @@ openapi.json
 
 *.bat
 *.msi
+# clerk configuration (can include secrets)
+/.clerk/
