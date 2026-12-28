@@ -32,7 +32,7 @@
   - `api/documents/` — Route handlers for sidebar tree, trash, search, document limits, stats, archive settings, short URLs, document by ID, and note logs (`/api/documents/[documentId]/logs`).
   - `api/audit-logs/` — Route handlers for workspace audit logs and CSV export (`/api/audit-logs`, `/api/audit-logs/export`).
   - `api/image/route.ts` — S3 image proxy route handler (`/api/image`).
-  - `api/ai/` — AI generation (`/api/ai/generate`) and weekly limit checking (`/api/ai/limits`).
+  - `api/ai/` — AI generation (`/api/ai/generate`) for user-configured providers. Lorem Ipsum is available only on the dev host and loopback hosts.
   - `api/backgrounds/route.ts` — Cover collection listing route handler (`/api/backgrounds`).
 - `src/components/` — Shared React components, Activity components (`activity/`), Modals (`AuditModal`, etc.), Providers (`query-provider.tsx`, `clerk-theme-provider.tsx`), and hooks.
 - `src/config/` — Centralized configuration:

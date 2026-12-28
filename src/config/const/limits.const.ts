@@ -30,8 +30,6 @@ export const FREE_LIMITS: PlanLimits = {
     documents: 50,
     publicDocuments: 10,
     uploadMb: 1,
-    aiGenerationsPerWeek: 15,
-    aiGenerationsPerDay: 15,
     hasExtendedAuditLog: false,
     hasAuditLogExport: false,
 }
@@ -41,8 +39,6 @@ export const AMBER_PERSONAL_LIMITS: PlanLimits = {
     documents: 200,
     publicDocuments: 100,
     uploadMb: 3,
-    aiGenerationsPerWeek: 50,
-    aiGenerationsPerDay: 50,
     hasExtendedAuditLog: true,
     hasAuditLogExport: false,
 }
@@ -52,8 +48,6 @@ export const AMBER_TEAM_LIMITS: PlanLimits = {
     documents: 500,
     publicDocuments: 250,
     uploadMb: 3,
-    aiGenerationsPerWeek: 100,
-    aiGenerationsPerDay: 100,
     hasExtendedAuditLog: true,
     hasAuditLogExport: false,
 }
@@ -63,8 +57,6 @@ export const DIAMOND_LIMITS: PlanLimits = {
     documents: 1000,
     publicDocuments: 1000,
     uploadMb: 10,
-    aiGenerationsPerWeek: 150,
-    aiGenerationsPerDay: 150,
     hasExtendedAuditLog: true,
     hasAuditLogExport: true,
 }

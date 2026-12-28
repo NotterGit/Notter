@@ -58,6 +58,5 @@ export const images = {
     OPENROUTER: "/ai-icons/openrouter.png",
     OPENCODE: "/ai-icons/opencode.png",
     YANDEX: "/ai-icons/yandex.png",
-    QAI: "/ai-icons/qai.png",
   },
 } as const;

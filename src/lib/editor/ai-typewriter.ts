@@ -1,3 +1,4 @@
+import { isTouchInput } from "@/lib/mobile-focus";
 import type { Editor } from "@tiptap/react";
 import { DOMParser } from "@tiptap/pm/model";
 import { Selection } from "@tiptap/pm/state";
@@ -209,7 +210,7 @@ export function typewriteAiText(options: AiTypewriterOptions): AiTypewriterContr
     });
 
     editor.view.dispatch(tr);
-    editor.commands.focus();
+    if (!isTouchInput()) editor.commands.focus();
     scrollCursorIntoView(sel.head);
   };
 

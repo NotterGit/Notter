@@ -13,17 +13,36 @@ import {
   AI_PROVIDERS,
   AI_SYSTEM_PROMPTS,
   DEFAULT_AI_SETTINGS,
-  QUALAI_DEFAULT_MODELS,
-} from "@/config/ai-providers";
+} from "@/config/const/ai.const";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { isDevEnvironment } from "@/config/const/app.const";
+
+function getBuiltinProviders(): ProviderMeta[] {
+  return Object.values(AI_PROVIDERS).filter(
+    (provider) => !provider.isDevOnly || isDevEnvironment()
+  );
+}
+
+function resolveActiveProvider(
+  id: AiProviderId | undefined,
+  customProviders: CustomAiProvider[]
+): AiProviderId {
+  if (
+    id && (getBuiltinProviders().some((provider) => provider.id === id) ||
+      customProviders.some((provider) => provider.id === id))
+  ) {
+    return id;
+  }
+  return DEFAULT_AI_SETTINGS.activeProviderId;
+}
 
 const useAiStore = create<AiSettingsStore>()(
-  persist(
+  persist<AiSettingsStore, [], [], AiSettingsData>(
     (set) => ({
       ...DEFAULT_AI_SETTINGS,
 
       setActiveProvider: (id: AiProviderId) => {
-        set({ activeProviderId: id });
+        set((state) => ({ activeProviderId: resolveActiveProvider(id, state.customProviders) }));
       },
 
       setProviderApiKey: (id: AiProviderId, apiKey: string) => {
@@ -99,8 +118,6 @@ const useAiStore = create<AiSettingsStore>()(
       },
 
       addProviderModel: (id: AiProviderId, rawModel: string) => {
-        if (id === "qualai") return;
-
         const trimmed = rawModel.trim();
         if (!trimmed) return;
 
@@ -163,8 +180,6 @@ const useAiStore = create<AiSettingsStore>()(
       },
 
       removeProviderModel: (id: AiProviderId, modelToRemove: string) => {
-        if (id === "qualai") return;
-
         set((state) => {
           const customMatch = state.customProviders?.find((p) => p.id === id);
           if (customMatch) {
@@ -453,27 +468,14 @@ const useAiStore = create<AiSettingsStore>()(
             }
           }
 
-          const validBuiltinIds: AiProviderId[] = [
-            "openai",
-            "claude",
-            "gemini",
-            "deepseek",
-            "qwen",
-            "openrouter",
-            "opencode",
-            "yandex",
-            "qualai",
-            "mock",
-          ];
-
-          let nextActive = state.activeProviderId;
-          if (
-            typeof data.activeProviderId === "string" &&
-            (validBuiltinIds.includes(data.activeProviderId) ||
-              nextCustomProviders.some((p) => p.id === data.activeProviderId))
-          ) {
-            nextActive = data.activeProviderId;
-          }
+          nextCustomProviders = nextCustomProviders.filter(
+            (provider) => provider.id !== "qualai" && !Object.prototype.hasOwnProperty.call(AI_PROVIDERS, provider.id)
+          );
+          const validBuiltinIds = getBuiltinProviders().map((provider) => provider.id);
+          const nextActive = resolveActiveProvider(
+            typeof data.activeProviderId === "string" ? data.activeProviderId : state.activeProviderId,
+            nextCustomProviders
+          );
 
           let nextSystemPrompt = state.systemPrompt;
           if (
@@ -489,6 +491,7 @@ const useAiStore = create<AiSettingsStore>()(
               : data;
 
           const nextProviders = { ...state.providers };
+          delete nextProviders.qualai;
 
           for (const id of validBuiltinIds) {
             const p = rawProviders[id];
@@ -528,16 +531,6 @@ const useAiStore = create<AiSettingsStore>()(
             };
           }
 
-          nextProviders.qualai = {
-            apiKey: "",
-            models: [...QUALAI_DEFAULT_MODELS],
-            selectedModel: QUALAI_DEFAULT_MODELS.includes(
-              nextProviders.qualai?.selectedModel
-            )
-              ? nextProviders.qualai.selectedModel
-              : QUALAI_DEFAULT_MODELS[0],
-          };
-
           return {
             activeProviderId: nextActive,
             systemPrompt: nextSystemPrompt,
@@ -549,6 +542,15 @@ const useAiStore = create<AiSettingsStore>()(
     }),
     {
       name: "notter_ai_settings_v2",
+      version: 1,
+      // The merge below sanitizes legacy settings before they are saved again.
+      migrate: (persistedState) => persistedState as AiSettingsData,
+      partialize: ({ activeProviderId, systemPrompt, providers, customProviders }) => ({
+        activeProviderId,
+        systemPrompt,
+        providers,
+        customProviders,
+      }),
       storage: createJSONStorage(() => localStorage),
       merge: (persistedState, currentState) => {
         const persisted = (persistedState ?? {}) as Partial<AiSettingsData>;
@@ -560,7 +562,9 @@ const useAiStore = create<AiSettingsStore>()(
         let customProviders: CustomAiProvider[] = Array.isArray(
           persisted.customProviders
         )
-          ? persisted.customProviders
+          ? persisted.customProviders.filter(
+              (provider) => provider.id !== "qualai" && !Object.prototype.hasOwnProperty.call(AI_PROVIDERS, provider.id)
+            )
           : [];
 
         // Migrate single old custom provider if present
@@ -606,19 +610,10 @@ const useAiStore = create<AiSettingsStore>()(
           };
         }
 
-        mergedProviders.qualai = {
-          ...mergedProviders.qualai,
-          models: [...QUALAI_DEFAULT_MODELS],
-          selectedModel: QUALAI_DEFAULT_MODELS.includes(
-            mergedProviders.qualai?.selectedModel
-          )
-            ? mergedProviders.qualai.selectedModel
-            : QUALAI_DEFAULT_MODELS[0],
-        };
-
         return {
           ...currentState,
           ...persisted,
+          activeProviderId: resolveActiveProvider(persisted.activeProviderId, customProviders),
           customProviders,
           providers: mergedProviders as AiSettingsData["providers"],
         };
@@ -682,8 +677,8 @@ export function useAiSettings() {
   const activeModel = activeProvider?.selectedModel || "";
 
   const builtinProviders: ProviderMeta[] = useMemo(
-    () => Object.values(AI_PROVIDERS),
-    []
+    () => mounted ? getBuiltinProviders() : Object.values(AI_PROVIDERS).filter((provider) => !provider.isDevOnly),
+    [mounted]
   );
 
   const allProviders: ProviderMeta[] = useMemo(

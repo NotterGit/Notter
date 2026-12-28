@@ -236,16 +236,23 @@ export function Navigation({ children }: NavigationProps) {
                 isResetting && "transition-all ease-in-out duration-300",
                 isMobile && "w-0"
             )}>
-                <div className="h-full overflow-y-auto custom-scrollbar">
-                    <div onClick={collapse} role="button" className={cn(
-                        "absolute right-0.5 top-3 flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground opacity-0 transition hover:bg-background/70 group-hover/sidebar:opacity-100",
-                        isMobile && "opacity-100"
-                    )}>
-                        <ChevronsLeft className="h-4 w-4" />
-                    </div>
-
+                <div className={cn("h-full overflow-y-auto custom-scrollbar", !isMobile && "mr-1")}>
                     <div className="border-b border-black/5 px-2 pb-3 pt-2 dark:border-white/10">
-                        <UserItem />
+                        <div className="flex items-center gap-1">
+                            <UserItem />
+                            <button
+                                type="button"
+                                onClick={collapse}
+                                aria-label="Свернуть боковую панель"
+                                title="Свернуть боковую панель"
+                                className={cn(
+                                    "flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground opacity-0 transition-colors hover:bg-background/70 hover:text-foreground group-hover/sidebar:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring",
+                                    isMobile && "opacity-100"
+                                )}
+                            >
+                                <ChevronsLeft className="size-4" />
+                            </button>
+                        </div>
                         <Item label="Поиск" icon={Search} isSearch onClick={seacrh.onOpen} />
                         <Item label="Настройки" icon={Settings2} onClick={settings.onOpen} shortcut="k" />
                         <Item label="Журнал аудита" icon={Activity} onClick={() => auditModal.onOpen()} shortcut="i" />
@@ -327,7 +334,9 @@ export function Navigation({ children }: NavigationProps) {
                         )}
                     </div>
                 </div>
-                <div onMouseDown={handleMouseDown} onClick={resetWidth} className="absolute right-0 top-0 h-full w-1 cursor-ew-resize bg-transparent opacity-0 transition group-hover/sidebar:opacity-100 resize-handle" />
+                {!isMobile && !isCollapsed && (
+                    <div onMouseDown={handleMouseDown} onClick={resetWidth} className="absolute right-0 top-0 h-full w-1 cursor-ew-resize bg-transparent opacity-0 group-hover/sidebar:opacity-100 resize-handle" />
+                )}
             </aside>
 
             <div className="flex flex-col flex-1 h-full min-w-0 overflow-hidden relative">

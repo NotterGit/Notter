@@ -1,5 +1,6 @@
 "use client";
 
+import { isTouchInput } from "@/lib/mobile-focus";
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Sparkles, Check, X, ArrowUp, Loader2 } from "lucide-react";
@@ -29,6 +30,7 @@ export function AiReviewBar({
   useEffect(() => {
     if (isOpen) {
       setRefinePrompt("");
+      if (isTouchInput()) return;
       const timer = setTimeout(() => {
         inputRef.current?.focus();
       }, 80);

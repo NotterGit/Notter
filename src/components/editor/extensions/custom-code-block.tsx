@@ -1,5 +1,6 @@
 "use client"
 
+import { isTouchInput } from "@/lib/mobile-focus"
 import React, { useMemo, useState } from "react"
 import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight"
 import {
@@ -100,7 +101,7 @@ function CodeBlockComponent({ node, updateAttributes, editor }: NodeViewProps) {
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Поиск языка..."
                   className="w-full pl-7 pr-2.5 py-1 text-xs font-mono bg-white/5 border border-white/10 rounded-lg text-white placeholder:text-white/40 focus:outline-none focus:border-[#76a4ff]/50 focus:bg-white/10 transition-all"
-                  autoFocus
+                  autoFocus={!isTouchInput()}
                 />
               </div>
               <div className="max-h-56 overflow-y-auto overflow-x-hidden custom-scrollbar py-0.5 space-y-0.5">

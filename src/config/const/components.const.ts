@@ -38,3 +38,7 @@ export const DROPZONE_ERROR_MESSAGES = {
     return "Данный файл не поддерживается";
   },
 };
+
+export const TOUCH_INPUT_MEDIA_QUERY = "(pointer: coarse)"
+export const MOBILE_TOAST_MEDIA_QUERY = "(max-width: 768px), (pointer: coarse)"
+export const TOAST_Z_INDEX = 2147483647

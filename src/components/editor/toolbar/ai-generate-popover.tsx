@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
+import { isTouchInput } from "@/lib/mobile-focus";
 import React, { useState, useEffect, useId, useRef } from "react";
 import { Sparkles, Loader2, Cpu, Settings2, FlaskConical, Plus } from "lucide-react";
 import toast from "react-hot-toast";
@@ -11,10 +12,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAiSettings } from "@/components/hooks/use-ai-settings";
-import { useQualAiLimits } from "@/components/hooks/use-qualai-limits";
 import { useSettings } from "@/components/hooks/use-settings";
 import { AiProviderId } from "@/config/types/ai.types";
-import { isDevEnvironment } from "@/config/const/app.const";
 import type {
   AiGeneratePopoverProps,
   AiTypewriterController,
@@ -50,7 +49,6 @@ export function AiGeneratePopover({
     getProviderMeta,
   } = useAiSettings();
   const settingsModal = useSettings();
-  const { limits: qualAiLimits, refresh: refreshQualAiLimits, workspaceId, isOrg } = useQualAiLimits();
 
   const titleId = useId();
   const [providerTab, setProviderTab] = useState<"builtin" | "custom">("builtin");
@@ -174,11 +172,6 @@ export function AiGeneratePopover({
       return;
     }
 
-    if (selectedProviderId === "qualai" && qualAiLimits && qualAiLimits.remaining <= 0) {
-      toast.error(`Вы исчерпали недельный лимит генераций для тарифа ${qualAiLimits.tier} (${qualAiLimits.limit} в неделю)`);
-      return;
-    }
-
     if (!editor) return;
 
     if (reviewSession && editor) {
@@ -213,7 +206,7 @@ export function AiGeneratePopover({
     setAiGenerating(editor, true, targetPos);
     setIsOpen(false);
     setPrompt("");
-    editor?.commands.focus();
+    if (!isTouchInput()) editor?.commands.focus();
 
     const noteText = editor ? editor.getText().trim() : "";
     const isNoteEmpty = !noteText;
@@ -232,8 +225,6 @@ export function AiGeneratePopover({
         documentTitle,
         apiKey: currentProviderConfig?.apiKey,
         baseUrl: currentProviderConfig?.baseUrl,
-        workspaceId,
-        isOrg,
         signal: abortController.signal,
       });
 
@@ -250,7 +241,6 @@ export function AiGeneratePopover({
         markdown: generatedText,
         range: { from, to },
         onComplete: (finalRange) => {
-          void refreshQualAiLimits();
           typewriterControllerRef.current = null;
           const resFrom = finalRange ? finalRange.from : from;
           const resTo = finalRange ? finalRange.to : to;
@@ -266,14 +256,12 @@ export function AiGeneratePopover({
         onError: (err) => {
           console.error("AI typing error:", err);
           toast.error("Не удалось напечатать текст");
-          void refreshQualAiLimits();
           typewriterControllerRef.current = null;
           setAiReviewing(editor, false);
           setReviewSession(null);
         },
       });
     } catch (error) {
-      void refreshQualAiLimits();
       if ((error instanceof Error && error.name === "AbortError") || abortController.signal.aborted) {
         toast("Генерация отменена");
       } else {
@@ -293,7 +281,7 @@ export function AiGeneratePopover({
     if (!editor) return;
     setAiReviewing(editor, false);
     setReviewSession(null);
-    editor.commands.focus();
+    if (!isTouchInput()) editor.commands.focus();
     toast.success("Текст добавлен");
   };
 
@@ -336,19 +324,12 @@ export function AiGeneratePopover({
 
     setAiReviewing(editor, false);
     setReviewSession(null);
-    editor.commands.focus();
+    if (!isTouchInput()) editor.commands.focus();
     toast("Сгенерированный текст удален");
   };
 
   const handleRefine = async (instruction: string) => {
     if (!editor || !reviewSession || isRefining) return;
-
-    if (selectedProviderId === "qualai" && qualAiLimits && qualAiLimits.remaining <= 0) {
-      toast.error(
-        `Вы исчерпали недельный лимит генераций для тарифа ${qualAiLimits.tier} (${qualAiLimits.limit} в неделю)`
-      );
-      return;
-    }
 
     if (typewriterControllerRef.current) {
       typewriterControllerRef.current.finishImmediately();
@@ -393,8 +374,6 @@ export function AiGeneratePopover({
         documentTitle,
         apiKey: currentProviderConfig?.apiKey,
         baseUrl: currentProviderConfig?.baseUrl,
-        workspaceId,
-        isOrg,
         signal: abortController.signal,
       });
 
@@ -409,7 +388,6 @@ export function AiGeneratePopover({
         markdown: generatedText,
         range: { from, to },
         onComplete: (newFinalRange) => {
-          void refreshQualAiLimits();
           typewriterControllerRef.current = null;
           const resFrom = newFinalRange ? newFinalRange.from : from;
           const resTo = newFinalRange ? newFinalRange.to : to;
@@ -430,13 +408,11 @@ export function AiGeneratePopover({
         onError: (err) => {
           console.error("AI typing error during refinement:", err);
           toast.error("Не удалось напечатать текст");
-          void refreshQualAiLimits();
           typewriterControllerRef.current = null;
           setIsRefining(false);
         },
       });
     } catch (error) {
-      void refreshQualAiLimits();
       if ((error instanceof Error && error.name === "AbortError") || abortController.signal.aborted) {
         toast("Исправление отменено");
       } else {
@@ -472,7 +448,7 @@ export function AiGeneratePopover({
         aria-labelledby={titleId}
         onCloseAutoFocus={(e) => {
           e.preventDefault();
-          editor?.commands.focus();
+          if (!isTouchInput()) editor?.commands.focus();
         }}
         className="custom-scrollbar w-80 max-w-[var(--radix-popover-content-available-width)] max-h-[var(--radix-popover-content-available-height)] space-y-2.5 overflow-y-auto rounded-xl border-0 p-3 shadow-lg sm:w-96"
       >
@@ -545,7 +521,6 @@ export function AiGeneratePopover({
         {providerTab === "builtin" && (
           <div className="flex flex-nowrap gap-1 overflow-x-auto pb-1.5 custom-scrollbar">
             {builtinProviders
-              .filter((p) => !p.isDevOnly || isDevEnvironment())
               .map((meta) => {
                 const id = meta.id;
                 const isSelected = selectedProviderId === id;
@@ -668,18 +643,6 @@ export function AiGeneratePopover({
           </>
         )}
 
-        {selectedProviderId === "qualai" && (
-          <div className="flex flex-wrap items-center justify-between gap-x-2 px-0.5 text-xs">
-            <span className="text-muted-foreground text-[11px]">Недельный лимит Q.AI:</span>
-            <span className={cn(
-              "font-mono font-medium text-[11px]",
-              (qualAiLimits?.remaining ?? 1) === 0 ? "text-destructive font-semibold" : "text-primary"
-            )}>
-              {qualAiLimits ? `${qualAiLimits.remaining} из ${qualAiLimits.limit} осталось` : "Загрузка..."}
-            </span>
-          </div>
-        )}
-
         {selectedProviderId === "mock" ? (
           <div className="space-y-2 py-1">
             <div className="flex items-center justify-between text-[11px]">
@@ -771,7 +734,7 @@ export function AiGeneratePopover({
             <div className="space-y-1">
               <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                 <span>Модель</span>
-                {availableModels.length > 0 && !isLoading && selectedProviderId !== "qualai" && (
+                {availableModels.length > 0 && !isLoading && (
                   <button
                     type="button"
                     onClick={() => setCustomModelMode(!customModelMode)}
@@ -841,7 +804,7 @@ export function AiGeneratePopover({
                 onKeyDown={handleKeyDown}
                 placeholder="Что нужно написать или сгенерировать?..."
                 rows={3}
-                autoFocus
+                autoFocus={!isTouchInput()}
                 className={cn(
                   "custom-scrollbar w-full p-2 text-xs rounded-md border border-input bg-background resize-none focus:outline-none focus:ring-1 focus:ring-primary",
                   isLoading && "opacity-60 cursor-not-allowed"
@@ -906,8 +869,7 @@ export function AiGeneratePopover({
               onClick={handleGenerate}
               disabled={
                 isLoading ||
-                (selectedProviderId !== "mock" && (!prompt.trim() || !selectedModel.trim())) ||
-                (selectedProviderId === "qualai" && qualAiLimits?.remaining === 0)
+                (selectedProviderId !== "mock" && (!prompt.trim() || !selectedModel.trim()))
               }
               className={cn(
                 "h-7 px-3 text-xs gap-1.5 cursor-pointer bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white border-0 shadow-xs disabled:opacity-50 transition-all",
@@ -919,8 +881,6 @@ export function AiGeneratePopover({
                   <Loader2 className="size-3 animate-spin" />
                   <span>Генерация...</span>
                 </>
-              ) : selectedProviderId === "qualai" && qualAiLimits?.remaining === 0 ? (
-                <span>Лимит исчерпан</span>
               ) : (
                 <>
                   <Sparkles className="h-3 w-3" />

@@ -7,7 +7,6 @@ export type BuiltinAiProviderId =
   | "openrouter"
   | "opencode"
   | "yandex"
-  | "qualai"
   | "mock";
 
 export type AiProviderId = BuiltinAiProviderId | "custom" | string;
@@ -46,7 +45,6 @@ export interface AiSettingsData {
     openrouter: StandardProviderConfig;
     opencode: StandardProviderConfig;
     yandex: StandardProviderConfig;
-    qualai: StandardProviderConfig;
     custom?: CustomProviderConfig;
     mock: StandardProviderConfig;
     [key: string]: (StandardProviderConfig & { baseUrl?: string }) | undefined;
@@ -88,20 +86,6 @@ export interface ProviderMeta {
   requiresKey?: boolean;
 }
 
-export interface QualAiLimitsData {
-  account_id: string;
-  tier: string;
-  premium: number;
-  limit: number;
-  used: number;
-  remaining: number;
-  period?: string;
-  week?: string;
-  date?: string;
-  reset_at?: string;
-  is_org?: boolean;
-}
-
 export interface GenerateTextOptions {
   provider: AiProviderId;
   model: string;
@@ -111,8 +95,6 @@ export interface GenerateTextOptions {
   documentTitle?: string;
   apiKey?: string;
   baseUrl?: string;
-  workspaceId?: string;
-  isOrg?: boolean;
   signal?: AbortSignal;
 }
 

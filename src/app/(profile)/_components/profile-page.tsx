@@ -215,8 +215,6 @@ export default function ProfilePage({ kind, slug }: ProfilePageComponentProps) {
     try {
       if (navigator.share) {
         await navigator.share({
-          title: profileName,
-          text: `@${profile.username}`,
           url: profileUrl,
         });
         return;

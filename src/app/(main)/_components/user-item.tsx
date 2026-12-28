@@ -208,18 +208,18 @@ export function UserItem() {
   }
 
   return (
-    <div className="mr-6">
+    <div className="min-w-0 flex-1">
       <DropdownMenu open={isOpen} onOpenChange={handleOpenChange} modal={false}>
         <DropdownMenuTrigger asChild>
           <button className="flex w-full items-center gap-2 rounded-xl p-2 transition hover:bg-white/70 dark:hover:bg-zinc-900/70">
-            <Avatar className="h-6 w-6 ring-1 ring-border/60">
+            <Avatar className="h-6 w-6 shrink-0 ring-1 ring-border/60">
               {currentImage ? (
                 <AvatarImage src={currentImage} alt={displayName} className="object-cover" />
               ) : (
                 <AvatarFallback className="text-sm">{fallbackLetter}</AvatarFallback>
               )}
             </Avatar>
-            <div className="flex items-center gap-1">
+            <div className="flex min-w-0 items-center gap-1">
               <span
                 className={`text-sm font-medium truncate max-w-[8rem] ${
                   profile?.premium === 1

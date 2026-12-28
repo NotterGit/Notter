@@ -5,8 +5,6 @@ export type PlanLimits = {
   documents: number
   publicDocuments: number
   uploadMb: number
-  aiGenerationsPerWeek: number
-  aiGenerationsPerDay?: number
   hasExtendedAuditLog?: boolean
   hasAuditLogExport?: boolean
 }

@@ -1,4 +1,5 @@
-import { AiProviderId, GenerateTextOptions } from "@/config/types/ai.types";
+import { GenerateTextOptions } from "@/config/types/ai.types";
+import { isDevEnvironment } from "@/config/const/app.const";
 import { generateLoremIpsum } from "./lorem";
 import { buildPromptWithContext } from "./context";
 
@@ -14,12 +15,13 @@ export async function generateAiText(options: GenerateTextOptions): Promise<stri
     documentTitle,
     apiKey = "",
     baseUrl,
-    workspaceId,
-    isOrg,
     signal,
   } = options;
 
   if (provider === "mock") {
+    if (!isDevEnvironment()) {
+      throw new Error("Тестовый провайдер недоступен");
+    }
     await new Promise((resolve) => setTimeout(resolve, 150));
     if (signal?.aborted) {
       const err = new Error("Aborted");
@@ -98,8 +100,6 @@ export async function generateAiText(options: GenerateTextOptions): Promise<stri
       systemPrompt: effectiveSystemPrompt,
       apiKey,
       baseUrl,
-      workspaceId,
-      isOrg,
     }),
   });
 

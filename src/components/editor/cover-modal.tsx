@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client"
 
+import { isTouchInput } from "@/lib/mobile-focus"
 import { useEffect, useState, useRef, useMemo } from "react"
 import {
   Dialog,
@@ -426,7 +427,7 @@ export function CoverModal({
                       if (e.key === "Enter") handleApplyCustomUrl()
                     }}
                     className="h-9 text-xs"
-                    autoFocus
+                    autoFocus={!isTouchInput()}
                   />
                   <Button
                     type="button"

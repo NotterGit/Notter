@@ -1,3 +1,4 @@
+import { isTouchInput } from "@/lib/mobile-focus"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState, useEffect, useId, useRef } from "react"
@@ -64,7 +65,7 @@ export function Publish({ initialData }: PublishProps) {
   }, [initialData._id, initialData.shortId])
 
   useEffect(() => {
-    if (editingShortId) {
+    if (editingShortId && !isTouchInput()) {
       shortIdInput.current?.focus()
     }
   }, [editingShortId])

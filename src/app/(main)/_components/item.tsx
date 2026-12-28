@@ -199,8 +199,8 @@ export function Item({
             {!!id && onSelect && (
                 <div
                     className={cn(
-                        "flex items-center overflow-hidden shrink-0 transition-all duration-200 ease-in-out cursor-pointer",
-                        isSelected
+                        "flex h-5 items-center justify-center overflow-hidden shrink-0 motion-safe:transition-[width,opacity] duration-200 ease-in-out cursor-pointer",
+                        isSelected || isSelectionMode
                             ? "w-5 opacity-100"
                             : "w-0 opacity-0 group-hover:w-5 group-hover:opacity-100"
                     )}
@@ -215,10 +215,10 @@ export function Item({
                         role="checkbox" 
                         aria-checked={isSelected}
                         className={cn(
-                            "flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border transition-all duration-150",
+                            "flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border transition-colors duration-150",
                             isSelected
                                 ? "border-logo-yellow bg-logo-yellow text-zinc-950 shadow-sm ring-1 ring-logo-yellow/50"
-                                : "border-black/40 dark:border-white/40 hover:border-logo-yellow hover:scale-110 bg-background/50"
+                                : "border-black/40 dark:border-white/40 hover:border-logo-yellow bg-background/50"
                         )}
                     >
                         {isSelected && (

@@ -30,9 +30,8 @@ import { Label } from "@/components/ui/label";
 import { toast } from "react-hot-toast";
 import { cn } from "@/lib/utils";
 import { useAiSettings } from "@/components/hooks/use-ai-settings";
-import { useQualAiLimits } from "@/components/hooks/use-qualai-limits";
 import { CustomAiProvider } from "@/config/types/ai.types";
-import { AI_SYSTEM_PROMPT_PRESETS } from "@/config/ai-providers";
+import { AI_SYSTEM_PROMPT_PRESETS } from "@/config/const/ai.const";
 
 async function processImageFile(file: File): Promise<string> {
   if (file.type === "image/svg+xml" && file.size < 150 * 1024) {
@@ -129,8 +128,6 @@ export function AiAgentSettings() {
   const [customModelInput, setCustomModelInput] = useState("");
   const [showCustomApiKey, setShowCustomApiKey] = useState(false);
   const [isUploadingIcon, setIsUploadingIcon] = useState(false);
-
-  const { limits: qualAiLimits, isLoading: isLimitsLoading, isOrg } = useQualAiLimits();
 
   const activeModelName = activeProvider?.selectedModel || "";
   const currentModels = Array.isArray(activeProvider?.models) ? activeProvider.models : [];
@@ -312,7 +309,6 @@ export function AiAgentSettings() {
             data.openrouter ||
             data.opencode ||
             data.yandex ||
-            data.qualai ||
             data.custom
         );
         const hasValidData =
@@ -469,11 +465,6 @@ export function AiAgentSettings() {
                       <span className="text-xs font-medium leading-tight truncate max-w-full">
                         {meta.name}
                       </span>
-                      {id === "qualai" && qualAiLimits && (
-                        <span className="text-[10px] text-muted-foreground font-mono leading-none">
-                          {qualAiLimits.remaining}/{qualAiLimits.limit}
-                        </span>
-                      )}
                     </button>
                   );
                 })}
@@ -492,47 +483,6 @@ export function AiAgentSettings() {
 
               {/* Provider details */}
               <div className="space-y-2.5 pt-1">
-                {/* QualAI details */}
-                {activeProviderId === "qualai" && (
-                  <div className="rounded-lg bg-muted/60 p-2.5 space-y-2 text-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium text-foreground">
-                        Недельный лимит Q.AI {isOrg ? "(Организация)" : "(Личный)"}
-                      </span>
-                      {isLimitsLoading ? (
-                        <span className="h-3 w-28 bg-primary/10 rounded-md animate-pulse" />
-                      ) : (
-                        <span className="font-semibold font-mono text-primary">
-                          {qualAiLimits ? `${qualAiLimits.remaining} / ${qualAiLimits.limit}` : "—"} осталось
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                      <span>Тариф: <strong className="text-foreground">{qualAiLimits?.tier ?? "Free"}</strong></span>
-                      <span>Использовано за неделю: <strong className="text-foreground">{qualAiLimits?.used ?? 0}</strong></span>
-                    </div>
-
-                    <div className="w-full bg-border/60 rounded-full h-1.5 overflow-hidden">
-                      <div
-                        className={cn(
-                          "h-full transition-all rounded-full",
-                          (qualAiLimits?.remaining ?? 1) === 0 ? "bg-destructive" : "bg-primary"
-                        )}
-                        style={{
-                          width: qualAiLimits && qualAiLimits.limit > 0
-                            ? `${Math.min(100, Math.round((qualAiLimits.used / qualAiLimits.limit) * 100))}%`
-                            : "0%",
-                        }}
-                      />
-                    </div>
-
-                    <div className="text-[11px] text-muted-foreground flex items-center justify-between pt-0.5">
-                      <span>Сброс в понедельник в 00:00 UTC</span>
-                    </div>
-                  </div>
-                )}
-
                 {/* Custom Provider Info banner in standard tab */}
                 {activeMeta.isCustom && (
                   <div className="flex items-center justify-between rounded-lg bg-muted/60 p-2 text-xs">
@@ -658,38 +608,34 @@ export function AiAgentSettings() {
                               </>
                             )}
                             <span>{model}</span>
-                            {activeProviderId !== "qualai" && (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  removeProviderModel(activeProviderId, model);
-                                }}
-                                className={cn(
-                                  "rounded-full p-0.5 hover:bg-black/10 dark:hover:bg-white/20 transition-colors",
-                                  isSelected
-                                    ? "text-primary-foreground/80 hover:text-primary-foreground"
-                                    : "text-muted-foreground hover:text-foreground"
-                                )}
-                              >
-                                <X className="h-3 w-3" />
-                              </button>
-                            )}
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                removeProviderModel(activeProviderId, model);
+                              }}
+                              className={cn(
+                                "rounded-full p-0.5 hover:bg-black/10 dark:hover:bg-white/20 transition-colors",
+                                isSelected
+                                  ? "text-primary-foreground/80 hover:text-primary-foreground"
+                                  : "text-muted-foreground hover:text-foreground"
+                              )}
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
                           </div>
                         );
                       })}
                     </div>
                   )}
 
-                  {activeProviderId !== "qualai" && (
-                    <Input
-                      value={modelInput}
-                      onChange={(e) => setModelInput(e.target.value)}
-                      onKeyDown={handleKeyDown}
-                      placeholder="Введите название модели и нажмите Enter..."
-                      className="h-8 text-xs font-mono bg-background"
-                    />
-                  )}
+                  <Input
+                    value={modelInput}
+                    onChange={(e) => setModelInput(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    placeholder="Введите название модели и нажмите Enter..."
+                    className="h-8 text-xs font-mono bg-background"
+                  />
                 </div>
               </div>
             </div>
