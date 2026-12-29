@@ -7,6 +7,7 @@ export const links = {
     TODO: "https://todo.notter.su",
     TODO_DASHBOARD: "https://todo.notter.su/dashboard",
     MEDIA: "https://media.notter.su",
+    INAPI: "https://github.com/qualsu/InAPI",
     DOWNLOAD: {
         WINDOWS: "https://github.com/NotterGit/Notter/releases/download/0.5.0/Notter.msi",
         WINDOWS_DEV: "https://github.com/NotterGit/Notter/releases/download/0.5.4-dev/Notter.Dev.msi",
