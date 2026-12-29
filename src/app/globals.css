@@ -97,16 +97,6 @@ body,
 .cl-internal-fcx671, .cl-internal-1j1lborб, .cl-internal-1fpq5at, .cl-internal-ej8kgm {
   display: none;
 }
-.cl-internal-13hl4in::before {
-  content: "";
-  display: inline-block;
-  width: 100px;
-  height: 50px;
-  background-image: url("https://id.qual.su/image/logo.svg");
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-}
 
 .cl-userPreviewSecondaryIdentifier {
   font-size: 12px;

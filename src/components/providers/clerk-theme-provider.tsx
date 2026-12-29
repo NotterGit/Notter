@@ -3,6 +3,7 @@
 import { ClerkProvider } from "@clerk/nextjs";
 import { dark } from "@clerk/themes";
 import { useTheme } from "next-themes";
+import { images } from "@/config/routing/image.route";
 
 export function ClerkThemeProvider({ children }: { children: React.ReactNode }) {
   const { resolvedTheme } = useTheme();
@@ -45,6 +46,20 @@ export function ClerkThemeProvider({ children }: { children: React.ReactNode }) 
             "rounded-xl border border-black/10 bg-background/70 dark:border-white/10",
           userButtonPopoverCard:
             "rounded-2xl border border-white/60 bg-white/95 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-zinc-950/95",
+          userButtonPopoverFooter: {
+            minHeight: "80px",
+            backgroundImage: `url("${images.LOGOS.QUAL_ID}")`,
+            backgroundSize: "100px auto",
+            backgroundRepeat: "no-repeat",
+            backgroundPosition: "center",
+          },
+          navbar: {
+            paddingBottom: "64px",
+            backgroundImage: `url("${images.LOGOS.QUAL_ID}")`,
+            backgroundSize: "100px auto",
+            backgroundRepeat: "no-repeat",
+            backgroundPosition: "center bottom 24px",
+          },
           userButtonPopoverActionButton:
             "rounded-xl text-muted-foreground hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10",
           organizationSwitcherPopoverCard:

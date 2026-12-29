@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Qual ID Auth",
   description: "SignIn",
   icons: {
-    icon: images.ICONS.DARK,
+    icon: images.ICONS.QUAL_ID,
   }
 };
 

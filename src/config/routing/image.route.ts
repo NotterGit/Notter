@@ -8,9 +8,11 @@ export const images = {
     DARK: "/logos/logo-dark.png",
     BETA: "/logos/logo-beta.png",
     BETA_ALT: "/logos/beta-logo.png",
+    QUAL_ID: "/logos/qualid-logo.png",
   },
   ICONS: {
     DEFAULT: "/icons/icon.png",
+    QUAL_ID: "/icons/qualid-icon.png",
     DARK: "/icons/icon-dark.png",
     BETA: "/icons/icon-beta.png",
     BETA_192: "/icons/icon-beta-192.png",

@@ -5,6 +5,7 @@ const NOTTERGEM_URL = process.env.NEXT_PUBLIC_NOTTERGEM_URL || "https://gem.nott
 export const pages = {
   ROOT: "/",
   URL: (origin: string) => origin.replace(/\/$/, ""),
+  AUTH_ROOT: "/auth",
   AUTH: "/auth/sign-in",
   BUY: NOTTERGEM_URL,
   DASHBOARD: (id?: string) => (id ? `/dashboard/${id}` : "/dashboard"),
