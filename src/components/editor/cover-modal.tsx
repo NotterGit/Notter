@@ -154,8 +154,7 @@ export function CoverModal({
     if (allImages.length === 0) return
     const randomUrl =
       allImages[Math.floor(Math.random() * allImages.length)] ?? defaultBgImage
-    onSelectCover(randomUrl)
-    toast.success("Случайная обложка выбрана")
+    if (!onSelectCover(randomUrl)) toast.success("Случайная обложка выбрана")
     onClose()
   }
 
@@ -165,8 +164,7 @@ export function CoverModal({
       toast.error("Введите корректную ссылку на изображение")
       return
     }
-    onSelectCover(trimmed)
-    toast.success("Обложка по ссылке применена")
+    if (!onSelectCover(trimmed)) toast.success("Обложка по ссылке применена")
     setCustomUrl("")
     onClose()
   }
@@ -181,12 +179,11 @@ export function CoverModal({
     try {
       if (onUploadFile) {
         const uploadedUrl = await onUploadFile(file)
-        onSelectCover(uploadedUrl)
+        void onSelectCover(uploadedUrl)
       } else {
         const compressedDataUrl = await compressImageForStorage(file)
-        onSelectCover(compressedDataUrl)
+        if (!onSelectCover(compressedDataUrl)) toast.success("Обложка успешно загружена")
       }
-      toast.success("Обложка успешно загружена")
       onClose()
     } catch {
       toast.error("Не удалось загрузить или обработать изображение")

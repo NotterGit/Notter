@@ -15,6 +15,7 @@ Notter is a Notion-like note-taking app with nested documents, a rich-text edito
 - `src/components/`, `src/hooks/`, and `src/lib/` contain shared UI, hooks, and utilities. Keep layout, presentation, and logic modular.
 - Use strict TypeScript and avoid `any`. Use absolute `@/...` imports.
 - Store all constants in `src/config/const/`, types in `src/config/types/`, and routes in `src/config/routing/`. Import them directly and avoid duplicate declarations and proxy re-exports.
+- Cover gallery collections are configured in `src/config/const/banner-images.const.ts` and served from `public/bg/`. Keep previously selected cover URLs available when retiring a collection from the gallery.
 - Use TanStack Query with internal REST routes for client reads. Implement mutations as Server Actions in `src/actions/<action-name>/{index,schema,types}.ts`, validate inputs with Zod, wrap handlers in `createSafeAction`, and call them through `useAction`.
 - Access MariaDB exclusively through Prisma via `@/lib/db`. Never execute raw unvalidated SQL. Preserve PascalCase table names and the existing notter-todo models because the database is shared.
 - Use `src/api/` for NotterAPI clients. Preserve Clerk multi-session synchronization and bearer token handling through `RequestProvider`. User archive settings belong to NotterAPI.

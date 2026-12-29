@@ -3,7 +3,7 @@
 import { use, useEffect, useRef, useState, useCallback } from "react"
 import dynamic from "next/dynamic"
 import { useAuth, useOrganization, useUser } from "@clerk/nextjs"
-import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import toast from "react-hot-toast"
 
 import { LoadingBulb } from "@/components/ui/loading-bulb"
@@ -20,6 +20,8 @@ import type { EditorSaveStatus } from "@/config/types/editor.types"
 import { fetcher } from "@/lib/fetcher"
 import { API } from "@/config/routing/api.route"
 import { updateDocument } from "@/actions/update-document"
+import type { InputType as UpdateDocumentInput } from "@/actions/update-document/types"
+import { useAction } from "@/hooks/use-action"
 import { removeIcon } from "@/actions/remove-icon"
 import { removeCover } from "@/actions/remove-cover"
 import type { DocumentTreeItem } from "@/lib/document-tree"
@@ -180,46 +182,72 @@ export default function DocumentIdPage({ params }: DocumentIdPageProps) {
     })
   }, [normalizedDocumentId, orgId, queryClient])
 
-  const handleSelectCover = useCallback(
-    (url: string) => {
-      if (!normalizedDocumentId || !orgId) return
-      updateDocument({
-        id: normalizedDocumentId,
-        coverImage: url,
-        userId: orgId,
-        lastEditor: username,
-        lastEditTime: getCurrentEditTime(),
-      }).then(() => {
-        queryClient.invalidateQueries({ queryKey: ["document", normalizedDocumentId] })
-      })
-    },
-    [normalizedDocumentId, orgId, queryClient, username]
-  )
+  const { execute: executeUpdateCover } = useAction(updateDocument)
+  const { execute: executeRemoveCover } = useAction(removeCover)
+  const coverMutationKey = ["document-cover", normalizedDocumentId]
+  const coverMutation = useMutation({
+    mutationKey: coverMutationKey,
+    scope: { id: `document-cover:${normalizedDocumentId}` },
+    mutationFn: async (input: UpdateDocumentInput) => {
+      if (input.coverImage !== null) {
+        return executeUpdateCover(input)
+      }
 
-  const handleRemoveCover = useCallback(async () => {
+      const previousCover = queryClient.getQueryData<DocumentTreeItem | null>([
+        "document", input.id,
+      ])?.coverImage
+      const result = await executeRemoveCover({ id: input.id, userId: input.userId })
+
+      if (previousCover && input.userId) {
+        try {
+          await deleteFile(input.userId, previousCover)
+        } catch (error) {
+          console.error("Failed to delete cover file:", error)
+        }
+      }
+
+      return result
+    },
+    onSuccess: async (savedDocument, input) => {
+      const queryKey = ["document", input.id]
+      await queryClient.cancelQueries({ queryKey })
+      queryClient.setQueryData<DocumentTreeItem | null>(queryKey, (current) =>
+        current ? { ...current, coverImage: savedDocument.coverImage } : current
+      )
+    },
+    onSettled: (_data, _error, input) => {
+      if (queryClient.isMutating({ mutationKey: ["document-cover", input.id] }) === 1) {
+        void queryClient.invalidateQueries({ queryKey: ["document", input.id] })
+        void queryClient.invalidateQueries({ queryKey: ["documents", "sidebar", input.userId] })
+      }
+    },
+  })
+
+  const coverUrl = coverMutation.isPending && coverMutation.variables?.id === normalizedDocumentId
+    ? coverMutation.variables.coverImage ?? null
+    : document?.coverImage ?? null
+
+  const handleCoverChange = (url: string | null) => {
     if (!normalizedDocumentId || !orgId) return
 
-    if (document?.coverImage) {
-      try {
-        await deleteFile(orgId, document.coverImage)
-      } catch (err) {
-        console.error("Failed to delete cover file:", err)
-      }
-    }
-
-    const promise = removeCover({
+    const promise = coverMutation.mutateAsync({
       id: normalizedDocumentId,
       userId: orgId,
-    }).then(() => {
-      queryClient.invalidateQueries({ queryKey: ["document", normalizedDocumentId] })
+      coverImage: url,
+      lastEditor: username,
+      lastEditTime: getCurrentEditTime(),
     })
 
-    toast.promise(promise, {
-      loading: "Удаление обложки...",
-      success: "Обложка удалена",
-      error: "Ошибка при удалении обложки",
+    return toast.promise(promise, {
+      loading: url === null ? "Удаление обложки..." : "Сохранение обложки...",
+      success: url === null ? "Обложка удалена" : "Обложка сохранена",
+      error: url === null ? "Ошибка при удалении обложки" : "Не удалось сохранить обложку",
     })
-  }, [normalizedDocumentId, orgId, document?.coverImage, queryClient])
+  }
+
+  const handleRemoveCover = () => {
+    void handleCoverChange(null)
+  }
 
   const handleUploadCoverFile = useCallback(
     async (file: File): Promise<string> => {
@@ -241,19 +269,9 @@ export default function DocumentIdPage({ params }: DocumentIdPageProps) {
         throw new Error("Upload failed")
       }
 
-      await updateDocument({
-        id: normalizedDocumentId,
-        coverImage: fileUrl,
-        userId: orgId,
-        lastEditor: username,
-        lastEditTime: getCurrentEditTime(),
-      })
-
-      queryClient.invalidateQueries({ queryKey: ["document", normalizedDocumentId] })
-
       return fileUrl
     },
-    [normalizedDocumentId, orgId, isOrg, avatar, username, queryClient]
+    [normalizedDocumentId, orgId, isOrg, avatar, username]
   )
 
   if (normalizedDocumentId === null || (documentError && document === undefined)) {
@@ -284,7 +302,7 @@ export default function DocumentIdPage({ params }: DocumentIdPageProps) {
       <main className="mx-auto w-full max-w-5xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[1536px] lg:px-8 lg:py-10 transition-all">
         <section className="relative overflow-visible lg:rounded-2xl bg-card shadow-sm transition-all">
           <CoverBanner
-            coverUrl={document.coverImage ?? null}
+            coverUrl={coverUrl}
             preview={isArchived}
             onOpenModal={() => setIsCoverModalOpen(true)}
             onRemoveCover={handleRemoveCover}
@@ -296,7 +314,7 @@ export default function DocumentIdPage({ params }: DocumentIdPageProps) {
             icon={document.icon ?? null}
             onChangeIcon={handleIconChange}
             onRemoveIcon={handleRemoveIcon}
-            hasCover={Boolean(document.coverImage)}
+            hasCover={Boolean(coverUrl)}
             onAddCover={() => setIsCoverModalOpen(true)}
             preview={isArchived}
             onEnterPress={() => {
@@ -322,8 +340,8 @@ export default function DocumentIdPage({ params }: DocumentIdPageProps) {
         <CoverModal
           isOpen={isCoverModalOpen}
           onClose={() => setIsCoverModalOpen(false)}
-          currentCoverUrl={document.coverImage ?? null}
-          onSelectCover={handleSelectCover}
+          currentCoverUrl={coverUrl}
+          onSelectCover={handleCoverChange}
           onRemoveCover={handleRemoveCover}
           onUploadFile={handleUploadCoverFile}
         />
