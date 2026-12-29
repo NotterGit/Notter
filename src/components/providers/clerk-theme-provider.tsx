@@ -1,6 +1,7 @@
 "use client";
 
 import { ClerkProvider } from "@clerk/nextjs";
+import { ruRU } from "@clerk/localizations";
 import { dark } from "@clerk/themes";
 import { useTheme } from "next-themes";
 import { images } from "@/config/routing/image.route";
@@ -12,6 +13,7 @@ export function ClerkThemeProvider({ children }: { children: React.ReactNode }) 
   return (
     <ClerkProvider
       publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
+      localization={ruRU}
       appearance={{
         baseTheme,
         variables: {

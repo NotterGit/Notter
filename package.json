@@ -21,6 +21,7 @@
     "pake:dev:windows": "npm run pake:dev -- --targets msi"
   },
   "dependencies": {
+    "@clerk/localizations": "3.37.5",
     "@clerk/nextjs": "^6.5.1",
     "@clerk/themes": "^2.1.48",
     "@hello-pangea/dnd": "^18.0.1",

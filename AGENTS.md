@@ -1,6 +1,6 @@
 # Notter
 
-Notter is a Notion-like note-taking app with nested documents, a rich-text editor, public sharing, trash, audit logs, and profile and organization settings. It uses Next.js 15 (App Router), React, TypeScript, Tailwind CSS v4, Radix UI, Tiptap, Clerk, TanStack Query, and Prisma with MariaDB. Media is stored in S3, and desktop builds use Pake.
+Notter is a Notion-like note-taking app with nested documents, a rich-text editor, public sharing, trash, audit logs, and profile and organization settings. It uses Next.js 15 (App Router), React, TypeScript, Tailwind CSS v4, Radix UI, Tiptap, Clerk with Russian UI localization (`@clerk/localizations`), TanStack Query, and Prisma with MariaDB. Media is stored in S3, and desktop builds use Pake.
 
 ## Development
 
