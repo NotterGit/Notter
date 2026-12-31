@@ -8,9 +8,11 @@ export const images = {
     DARK: "/logos/logo-dark.png",
     BETA: "/logos/logo-beta.png",
     BETA_ALT: "/logos/beta-logo.png",
+    QUAL_ID: "/logos/qualid-logo.png",
   },
   ICONS: {
     DEFAULT: "/icons/icon.png",
+    QUAL_ID: "/icons/qualid-icon.png",
     DARK: "/icons/icon-dark.png",
     BETA: "/icons/icon-beta.png",
     BETA_192: "/icons/icon-beta-192.png",
@@ -34,6 +36,7 @@ export const images = {
     EMPTY: "/images/empty.png",
     ERROR: "/images/error.svg",
     INSTALL_PWA: "/images/install-pwa.svg",
+    INSTALL_DESKTOP: "/images/install-desktop.webp",
     TODO: "/images/todo.png",
   },
   BADGES: {
@@ -57,6 +60,5 @@ export const images = {
     OPENROUTER: "/ai-icons/openrouter.png",
     OPENCODE: "/ai-icons/opencode.png",
     YANDEX: "/ai-icons/yandex.png",
-    QAI: "/ai-icons/qai.png",
   },
 } as const;

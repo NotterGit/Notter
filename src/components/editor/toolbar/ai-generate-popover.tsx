@@ -1,10 +1,9 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import Image from "next/image";
-import { type Editor } from "@tiptap/react";
-import { Sparkles, Loader2, Cpu, Settings2, FlaskConical, Plus, FileText } from "lucide-react";
+import { isTouchInput } from "@/lib/mobile-focus";
+import React, { useState, useEffect, useId, useRef } from "react";
+import { Sparkles, Loader2, Cpu, Settings2, FlaskConical, Plus } from "lucide-react";
 import toast from "react-hot-toast";
 
 import { Slice } from "@tiptap/pm/model";
@@ -13,11 +12,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAiSettings } from "@/components/hooks/use-ai-settings";
-import { useQualAiLimits } from "@/components/hooks/use-qualai-limits";
 import { useSettings } from "@/components/hooks/use-settings";
-import { AI_PROVIDERS } from "@/config/ai-providers";
 import { AiProviderId } from "@/config/types/ai.types";
-import { isDevEnvironment } from "@/config/const/app.const";
 import type {
   AiGeneratePopoverProps,
   AiTypewriterController,
@@ -53,8 +49,8 @@ export function AiGeneratePopover({
     getProviderMeta,
   } = useAiSettings();
   const settingsModal = useSettings();
-  const { limits: qualAiLimits, refresh: refreshQualAiLimits, workspaceId, isOrg } = useQualAiLimits();
 
+  const titleId = useId();
   const [providerTab, setProviderTab] = useState<"builtin" | "custom">("builtin");
   const [selectedProviderId, setSelectedProviderId] = useState<AiProviderId>(activeProviderId);
   const [selectedModel, setSelectedModel] = useState<string>("");
@@ -176,11 +172,6 @@ export function AiGeneratePopover({
       return;
     }
 
-    if (selectedProviderId === "qualai" && qualAiLimits && qualAiLimits.remaining <= 0) {
-      toast.error(`Вы исчерпали недельный лимит генераций для тарифа ${qualAiLimits.tier} (${qualAiLimits.limit} в неделю)`);
-      return;
-    }
-
     if (!editor) return;
 
     if (reviewSession && editor) {
@@ -215,7 +206,7 @@ export function AiGeneratePopover({
     setAiGenerating(editor, true, targetPos);
     setIsOpen(false);
     setPrompt("");
-    editor?.commands.focus();
+    if (!isTouchInput()) editor?.commands.focus();
 
     const noteText = editor ? editor.getText().trim() : "";
     const isNoteEmpty = !noteText;
@@ -234,8 +225,6 @@ export function AiGeneratePopover({
         documentTitle,
         apiKey: currentProviderConfig?.apiKey,
         baseUrl: currentProviderConfig?.baseUrl,
-        workspaceId,
-        isOrg,
         signal: abortController.signal,
       });
 
@@ -252,7 +241,6 @@ export function AiGeneratePopover({
         markdown: generatedText,
         range: { from, to },
         onComplete: (finalRange) => {
-          void refreshQualAiLimits();
           typewriterControllerRef.current = null;
           const resFrom = finalRange ? finalRange.from : from;
           const resTo = finalRange ? finalRange.to : to;
@@ -268,15 +256,13 @@ export function AiGeneratePopover({
         onError: (err) => {
           console.error("AI typing error:", err);
           toast.error("Не удалось напечатать текст");
-          void refreshQualAiLimits();
           typewriterControllerRef.current = null;
           setAiReviewing(editor, false);
           setReviewSession(null);
         },
       });
-    } catch (error: any) {
-      void refreshQualAiLimits();
-      if (error?.name === "AbortError" || abortController.signal.aborted) {
+    } catch (error) {
+      if ((error instanceof Error && error.name === "AbortError") || abortController.signal.aborted) {
         toast("Генерация отменена");
       } else {
         const msg = error instanceof Error ? error.message : "Не удалось сгенерировать текст";
@@ -295,7 +281,7 @@ export function AiGeneratePopover({
     if (!editor) return;
     setAiReviewing(editor, false);
     setReviewSession(null);
-    editor.commands.focus();
+    if (!isTouchInput()) editor.commands.focus();
     toast.success("Текст добавлен");
   };
 
@@ -338,19 +324,12 @@ export function AiGeneratePopover({
 
     setAiReviewing(editor, false);
     setReviewSession(null);
-    editor.commands.focus();
+    if (!isTouchInput()) editor.commands.focus();
     toast("Сгенерированный текст удален");
   };
 
   const handleRefine = async (instruction: string) => {
     if (!editor || !reviewSession || isRefining) return;
-
-    if (selectedProviderId === "qualai" && qualAiLimits && qualAiLimits.remaining <= 0) {
-      toast.error(
-        `Вы исчерпали недельный лимит генераций для тарифа ${qualAiLimits.tier} (${qualAiLimits.limit} в неделю)`
-      );
-      return;
-    }
 
     if (typewriterControllerRef.current) {
       typewriterControllerRef.current.finishImmediately();
@@ -395,8 +374,6 @@ export function AiGeneratePopover({
         documentTitle,
         apiKey: currentProviderConfig?.apiKey,
         baseUrl: currentProviderConfig?.baseUrl,
-        workspaceId,
-        isOrg,
         signal: abortController.signal,
       });
 
@@ -411,7 +388,6 @@ export function AiGeneratePopover({
         markdown: generatedText,
         range: { from, to },
         onComplete: (newFinalRange) => {
-          void refreshQualAiLimits();
           typewriterControllerRef.current = null;
           const resFrom = newFinalRange ? newFinalRange.from : from;
           const resTo = newFinalRange ? newFinalRange.to : to;
@@ -432,14 +408,12 @@ export function AiGeneratePopover({
         onError: (err) => {
           console.error("AI typing error during refinement:", err);
           toast.error("Не удалось напечатать текст");
-          void refreshQualAiLimits();
           typewriterControllerRef.current = null;
           setIsRefining(false);
         },
       });
-    } catch (error: any) {
-      void refreshQualAiLimits();
-      if (error?.name === "AbortError" || abortController.signal.aborted) {
+    } catch (error) {
+      if ((error instanceof Error && error.name === "AbortError") || abortController.signal.aborted) {
         toast("Исправление отменено");
       } else {
         const msg = error instanceof Error ? error.message : "Не удалось исправить текст";
@@ -471,18 +445,17 @@ export function AiGeneratePopover({
       <PopoverContent
         align="start"
         sideOffset={6}
+        aria-labelledby={titleId}
         onCloseAutoFocus={(e) => {
           e.preventDefault();
-          editor?.commands.focus();
+          if (!isTouchInput()) editor?.commands.focus();
         }}
-        className="w-80 sm:w-96 p-3 shadow-xl rounded-xl border bg-popover text-popover-foreground space-y-2.5"
+        className="custom-scrollbar w-80 max-w-[var(--radix-popover-content-available-width)] max-h-[var(--radix-popover-content-available-height)] space-y-2.5 overflow-y-auto rounded-xl border-0 p-3 shadow-lg sm:w-96"
       >
-        <div className="flex items-center justify-between pb-1 border-b border-border/50">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-xs font-semibold">
             <Sparkles className="h-3.5 w-3.5 text-violet-500" />
-            <span className="bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent font-bold">
-              ИИ Генерация
-            </span>
+            <h2 id={titleId} className="text-sm font-semibold">Генерация текста</h2>
           </div>
 
           <button
@@ -500,10 +473,11 @@ export function AiGeneratePopover({
         </div>
 
         {/* Provider Tabs */}
-        <div className="flex items-center gap-1 p-0.5 bg-muted/60 rounded-lg border border-border/50 text-[11px]">
+        <div className="flex items-center gap-1 p-0.5 bg-muted/60 rounded-lg text-xs">
           <button
             type="button"
             disabled={isLoading}
+            aria-pressed={providerTab === "builtin"}
             onClick={() => {
               setProviderTab("builtin");
               if (getProviderMeta(selectedProviderId).isCustom) {
@@ -524,6 +498,7 @@ export function AiGeneratePopover({
           <button
             type="button"
             disabled={isLoading}
+            aria-pressed={providerTab === "custom"}
             onClick={() => {
               setProviderTab("custom");
               if (!getProviderMeta(selectedProviderId).isCustom && customProviders.length > 0) {
@@ -539,19 +514,13 @@ export function AiGeneratePopover({
           >
             <Cpu className="h-3 w-3 text-primary" />
             <span>Мои провайдеры</span>
-            {customProviders.length > 0 && (
-              <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-primary/10 text-primary font-mono font-bold">
-                {customProviders.length}
-              </span>
-            )}
           </button>
         </div>
 
         {/* Builtin Providers Carousel */}
         {providerTab === "builtin" && (
-          <div className="flex flex-nowrap gap-1 overflow-x-auto pb-1.5 scrollbar-minimal">
+          <div className="flex flex-nowrap gap-1 overflow-x-auto pb-1.5 custom-scrollbar">
             {builtinProviders
-              .filter((p) => !p.isDevOnly || isDevEnvironment())
               .map((meta) => {
                 const id = meta.id;
                 const isSelected = selectedProviderId === id;
@@ -561,12 +530,13 @@ export function AiGeneratePopover({
                     key={id}
                     type="button"
                     disabled={isLoading}
+                    aria-pressed={isSelected}
                     onClick={() => handleProviderSelect(id)}
                     className={cn(
-                      "flex shrink-0 basis-16 grow flex-col items-center justify-center p-1.5 rounded-lg border text-center transition-all gap-1 cursor-pointer",
+                      "flex shrink-0 basis-16 grow flex-col items-center justify-center gap-1 rounded-lg p-1.5 text-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",
                       isSelected
-                        ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary/30"
-                        : "border-border/60 hover:bg-muted/40 text-muted-foreground hover:text-foreground",
+                        ? "bg-violet-500/15 text-foreground"
+                        : "bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground",
                       isLoading && "opacity-60 cursor-not-allowed"
                     )}
                   >
@@ -589,11 +559,6 @@ export function AiGeneratePopover({
                     <span className="text-[10px] font-medium leading-none truncate max-w-full">
                       {meta.name}
                     </span>
-                    {id === "qualai" && qualAiLimits && (
-                      <span className="text-[9px] font-mono text-muted-foreground leading-none">
-                        {qualAiLimits.remaining}/{qualAiLimits.limit}
-                      </span>
-                    )}
                   </button>
                 );
               })}
@@ -604,26 +569,26 @@ export function AiGeneratePopover({
         {providerTab === "custom" && (
           <>
             {customProviders.length === 0 ? (
-              <div className="p-3 rounded-lg border border-dashed border-border/70 text-center flex flex-col items-center justify-center gap-1.5 bg-muted/20">
+              <div className="p-3 rounded-lg text-center flex flex-col items-center justify-center gap-1.5 bg-muted/20">
                 <span className="text-xs text-muted-foreground">
                   У вас пока нет своих провайдеров
                 </span>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="ghost"
                   size="sm"
                   onClick={() => {
                     setIsOpen(false);
                     settingsModal.onOpen();
                   }}
-                  className="h-6 text-[11px] gap-1 px-2.5 border-border/80 hover:bg-muted cursor-pointer"
+                  className="h-6 text-[11px] gap-1 px-2.5 cursor-pointer"
                 >
                   <Settings2 className="h-3 w-3" />
                   <span>Добавить в настройках</span>
                 </Button>
               </div>
             ) : (
-              <div className="flex flex-nowrap gap-1 overflow-x-auto pb-1.5 scrollbar-minimal">
+              <div className="flex flex-nowrap gap-1 overflow-x-auto pb-1.5 custom-scrollbar">
                 {customProviders.map((cp) => {
                   const id = cp.id;
                   const isSelected = selectedProviderId === id;
@@ -633,12 +598,13 @@ export function AiGeneratePopover({
                       key={id}
                       type="button"
                       disabled={isLoading}
+                      aria-pressed={isSelected}
                       onClick={() => handleProviderSelect(id)}
                       className={cn(
-                        "flex shrink-0 basis-16 grow flex-col items-center justify-center p-1.5 rounded-lg border text-center transition-all gap-1 cursor-pointer",
+                        "flex shrink-0 basis-16 grow flex-col items-center justify-center gap-1 rounded-lg p-1.5 text-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",
                         isSelected
-                          ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary/30"
-                          : "border-border/60 hover:bg-muted/40 text-muted-foreground hover:text-foreground",
+                          ? "bg-violet-500/15 text-foreground"
+                          : "bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground",
                         isLoading && "opacity-60 cursor-not-allowed"
                       )}
                     >
@@ -666,7 +632,7 @@ export function AiGeneratePopover({
                     setIsOpen(false);
                     settingsModal.onOpen();
                   }}
-                  className="flex shrink-0 basis-16 grow flex-col items-center justify-center p-1.5 rounded-lg border border-dashed border-border/80 hover:border-primary/80 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all gap-1 cursor-pointer"
+                  className="flex shrink-0 basis-16 grow flex-col items-center justify-center p-1.5 rounded-lg bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors gap-1 cursor-pointer"
                   title="Управление провайдерами"
                 >
                   <Plus className="h-3.5 w-3.5" />
@@ -675,18 +641,6 @@ export function AiGeneratePopover({
               </div>
             )}
           </>
-        )}
-
-        {selectedProviderId === "qualai" && (
-          <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-muted/40 border border-border/60 text-xs">
-            <span className="text-muted-foreground text-[11px]">Недельный лимит Q.AI:</span>
-            <span className={cn(
-              "font-mono font-medium text-[11px]",
-              (qualAiLimits?.remaining ?? 1) === 0 ? "text-destructive font-semibold" : "text-primary"
-            )}>
-              {qualAiLimits ? `${qualAiLimits.remaining} из ${qualAiLimits.limit} осталось` : "Загрузка..."}
-            </span>
-          </div>
         )}
 
         {selectedProviderId === "mock" ? (
@@ -780,11 +734,11 @@ export function AiGeneratePopover({
             <div className="space-y-1">
               <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                 <span>Модель</span>
-                {availableModels.length > 0 && !isLoading && selectedProviderId !== "qualai" && (
+                {availableModels.length > 0 && !isLoading && (
                   <button
                     type="button"
                     onClick={() => setCustomModelMode(!customModelMode)}
-                    className="text-primary hover:underline cursor-pointer"
+                    className="text-link text-primary cursor-pointer"
                   >
                     {customModelMode ? "Список моделей" : "Ввести вручную"}
                   </button>
@@ -826,7 +780,7 @@ export function AiGeneratePopover({
             </div>
 
             {isCloudWithoutKey && (
-              <div className="flex items-center justify-between px-2 py-1 rounded bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-[11px]">
+              <div className="flex items-center justify-between px-2 py-1 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[11px]">
                 <span>Ключ не указан</span>
                 <button
                   type="button"
@@ -834,7 +788,7 @@ export function AiGeneratePopover({
                     setIsOpen(false);
                     settingsModal.onOpen();
                   }}
-                  className="underline font-medium hover:opacity-80"
+                  className="text-link font-medium"
                 >
                   Настроить
                 </button>
@@ -845,13 +799,14 @@ export function AiGeneratePopover({
               <textarea
                 disabled={isLoading}
                 value={prompt}
+                aria-label="Запрос для ИИ"
                 onChange={(e) => setPrompt(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Что нужно написать или сгенерировать?..."
                 rows={3}
-                autoFocus
+                autoFocus={!isTouchInput()}
                 className={cn(
-                  "w-full p-2 text-xs rounded-md border border-input bg-background resize-none focus:outline-none focus:ring-1 focus:ring-primary",
+                  "custom-scrollbar w-full p-2 text-xs rounded-md border border-input bg-background resize-none focus:outline-none focus:ring-1 focus:ring-primary",
                   isLoading && "opacity-60 cursor-not-allowed"
                 )}
               />
@@ -875,10 +830,7 @@ export function AiGeneratePopover({
                   onCheckedChange={(checked) => setIncludeNoteContext(Boolean(checked))}
                   className="h-3.5 w-3.5 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground border-border/80 cursor-pointer"
                 />
-                <span className="flex items-center gap-1.5 font-medium">
-                  <FileText className="h-3 w-3 text-violet-500" />
-                  <span>Добавить заметку в контекст</span>
-                </span>
+                <span className="font-medium">Добавить заметку в контекст</span>
               </label>
 
               <span className="text-[10px] text-muted-foreground/60 font-mono">
@@ -888,10 +840,10 @@ export function AiGeneratePopover({
           </>
         )}
 
-        <div className="flex items-center justify-between gap-1.5 pt-0.5">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
           {isLoading ? (
-            <span className="flex items-center gap-1.5 text-[11px] text-primary animate-pulse select-none">
-              <Loader2 className="h-3 w-3 animate-spin" />
+            <span className="flex items-center gap-1.5 text-[11px] text-primary select-none">
+              <Loader2 className="size-3 animate-spin" />
               <span>Генерация текста...</span>
             </span>
           ) : (
@@ -917,21 +869,18 @@ export function AiGeneratePopover({
               onClick={handleGenerate}
               disabled={
                 isLoading ||
-                (selectedProviderId !== "mock" && (!prompt.trim() || !selectedModel.trim())) ||
-                (selectedProviderId === "qualai" && qualAiLimits?.remaining === 0)
+                (selectedProviderId !== "mock" && (!prompt.trim() || !selectedModel.trim()))
               }
               className={cn(
                 "h-7 px-3 text-xs gap-1.5 cursor-pointer bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white border-0 shadow-xs disabled:opacity-50 transition-all",
-                isLoading && "ai-generate-button-loading disabled:opacity-90 cursor-wait"
+                isLoading && "disabled:opacity-90 cursor-wait"
               )}
             >
               {isLoading ? (
                 <>
-                  <Loader2 className="h-3 w-3 animate-spin" />
+                  <Loader2 className="size-3 animate-spin" />
                   <span>Генерация...</span>
                 </>
-              ) : selectedProviderId === "qualai" && qualAiLimits?.remaining === 0 ? (
-                <span>Лимит исчерпан</span>
               ) : (
                 <>
                   <Sparkles className="h-3 w-3" />

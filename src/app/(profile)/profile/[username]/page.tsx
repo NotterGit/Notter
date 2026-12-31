@@ -1,12 +1,24 @@
 import type { Metadata } from "next"
 
+import { getOrgByUsername } from "@/api/org"
 import { getUserByUsername } from "@/api/user"
-import type { UsernameProps } from "@/config/types/profile.types"
+import type { ProfilePageProps } from "@/config/types/profile.types"
 
 import ProfilePage from "../../_components/profile-page"
 
-export async function generateMetadata({ params }: UsernameProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: ProfilePageProps): Promise<Metadata> {
   const { username } = await params
+  const { org } = await searchParams
+
+  if (org !== undefined) {
+    const profile = await getOrgByUsername(username)
+    if (!profile) {
+      return { title: "Page not found" }
+    }
+
+    return { title: profile.name || profile.username || "Profile" }
+  }
+
   const profile = await getUserByUsername(username)
 
   if (!profile) {
@@ -21,8 +33,10 @@ export async function generateMetadata({ params }: UsernameProps): Promise<Metad
   }
 }
 
-export default async function UserProfilePage({ params }: UsernameProps) {
+export default async function PublicProfilePage({ params, searchParams }: ProfilePageProps) {
   const { username } = await params
+  const { org } = await searchParams
+  const kind = org !== undefined ? "org" : "user"
 
-  return <ProfilePage kind="user" slug={username} />
+  return <ProfilePage key={`${kind}:${username}`} kind={kind} slug={username} />
 }

@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import { useQuery } from "@tanstack/react-query"
 import Link from "next/link"
-import { Skeleton } from "@/components/ui/skeleton"
+import { LoadingBulb } from "@/components/ui/loading-bulb"
 import { CoverBanner } from "@/components/editor/cover-banner"
 import { EditorHeader } from "@/components/editor/editor-header"
 import Error404 from "@/app/not-found"
 import { Separator } from "@/components/ui/separator"
+import { cn } from "@/lib/utils"
 import { API } from "@/config/routing/api.route"
 import { incrementViews as incrementViewsAction } from "@/actions/increment-views"
 import { getOrgById, getOrgByUsername } from "@/api/org"
@@ -22,7 +23,7 @@ import { isValidDocumentId } from "@/lib/document-id"
 import { IframeModal } from "@/app/(main)/_components/iframe-modal"
 import { useOrigin } from "@/components/hooks/use-origin"
 import BackButton from "@/components/back-button"
-import { usePublicNavbar } from "./public-layout"
+import { Navbar } from "@/app/(landing)/_components/navbar"
 
 const Editor = dynamic(() => import("@/components/editor"), { ssr: false })
 
@@ -31,9 +32,9 @@ function Footer({ name, team, logo, isPrivate = false }: UserInterface & { isPri
     return (
       <footer className="mt-4 w-full">
         <Separator className="bg-border" />
-        <p className="my-4 px-4 text-center text-sm text-muted-foreground">
+        <p className="p-4 text-center text-sm text-muted-foreground">
           <span>Заметка создана в</span>
-          <Link className="group ml-1 font-bold opacity-60 transition-opacity duration-200 hover:opacity-100" href={pages.ROOT}>
+          <Link className="ml-1 font-bold opacity-60 hover:opacity-45 motion-safe:transition-opacity motion-safe:duration-200" href={pages.ROOT}>
             <span className="bg-gradient-to-r from-logo-yellow to-logo-light-yellow bg-clip-text text-transparent">Notter</span>
           </Link>
         </p>
@@ -46,10 +47,10 @@ function Footer({ name, team, logo, isPrivate = false }: UserInterface & { isPri
   return (
     <footer className="mt-4 w-full">
       <Separator className="bg-border" />
-      <p className="my-4 px-4 text-center text-sm text-muted-foreground">
+      <p className="p-4 text-center text-sm text-muted-foreground">
         <span>Заметка создана {team ? "командой" : ""}{" "}</span>
         {hasName ? (
-          <Link href={pages.PROFILE(team, name)} className="font-semibold transition-colors duration-200 hover:text-foreground">
+          <Link href={pages.PROFILE(team, name)} className="text-link font-semibold">
             {name}
           </Link>
         ) : (
@@ -58,7 +59,7 @@ function Footer({ name, team, logo, isPrivate = false }: UserInterface & { isPri
         {logo && (
           <>
             <span> в</span>
-            <Link className="group ml-1 font-bold opacity-60 transition-opacity duration-200 hover:opacity-100" href={pages.ROOT}>
+            <Link className="ml-1 font-bold opacity-60 hover:opacity-45 motion-safe:transition-opacity motion-safe:duration-200" href={pages.ROOT}>
               <span className="bg-gradient-to-r from-logo-yellow to-logo-light-yellow bg-clip-text text-transparent">Notter</span>
             </Link>
           </>
@@ -77,7 +78,6 @@ export default function DocumentIdPage({ params, iframe = false }: PublicDocumen
   const { user: clerkUser } = useUser()
   const { organization } = useOrganization()
   const viewedDocIdRef = useRef<string | null>(null)
-  const setNavbarLogo = usePublicNavbar()
   const currentUserId = organization?.id ?? clerkUser?.id
 
   useEffect(() => {
@@ -170,12 +170,6 @@ export default function DocumentIdPage({ params, iframe = false }: PublicDocumen
   }, [document?.userId, document?.creatorName, document?.isPrivate])
 
   useEffect(() => {
-    setNavbarLogo(profile?.watermark !== false)
-
-    return () => setNavbarLogo(true)
-  }, [profile?.watermark, setNavbarLogo])
-
-  useEffect(() => {
     if (!document) return
 
     const docTitle = document.title?.trim() || "Без названия"
@@ -188,48 +182,10 @@ export default function DocumentIdPage({ params, iframe = false }: PublicDocumen
   }
 
   if (documentLoading || (document === undefined && !documentError)) {
-    if (iframe) {
-      return (
-        <div className="min-h-screen bg-background p-3 sm:p-6">
-          <section className="mx-auto w-full max-w-5xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[1536px] rounded-2xl border bg-card p-6 sm:p-10 space-y-6 shadow-sm">
-            <Skeleton className="h-16 w-16 rounded-2xl bg-primary/8" />
-            <Skeleton className="h-10 w-3/5 rounded-xl bg-primary/8" />
-            <div className="space-y-3 pt-4">
-              <Skeleton className="h-5 w-full rounded-full bg-primary/8" />
-              <Skeleton className="h-5 w-[85%] rounded-full bg-primary/8" />
-              <Skeleton className="h-5 w-[70%] rounded-full bg-primary/8" />
-              <Skeleton className="h-5 w-[60%] rounded-full bg-primary/8" />
-              <Skeleton className="h-5 w-[45%] rounded-full bg-primary/8" />
-            </div>
-          </section>
-        </div>
-      )
-    }
-
     return (
-      <main className="relative z-10 flex min-h-screen flex-col items-center px-3 pb-6 sm:px-6 sm:pb-8 lg:px-8 lg:pb-10 pt-20 sm:pt-24">
-        <div className="relative mx-auto w-full max-w-5xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[1536px] flex flex-col lg:flex-row items-start gap-3 lg:gap-4">
-          <div className="w-full flex items-center justify-between lg:hidden">
-            <BackButton />
-          </div>
-          <aside className="hidden lg:block shrink-0 sticky top-20 sm:top-24 z-20">
-            <BackButton />
-          </aside>
-          <div className="flex-1 min-w-0 w-full">
-            <section className="relative overflow-visible rounded-2xl border bg-card p-6 sm:p-10 space-y-6 shadow-sm">
-              <Skeleton className="h-16 w-16 rounded-2xl bg-primary/8" />
-              <Skeleton className="h-10 w-3/5 rounded-xl bg-primary/8" />
-              <div className="space-y-3 pt-4">
-                <Skeleton className="h-5 w-full rounded-full bg-primary/8" />
-                <Skeleton className="h-5 w-[85%] rounded-full bg-primary/8" />
-                <Skeleton className="h-5 w-[70%] rounded-full bg-primary/8" />
-                <Skeleton className="h-5 w-[60%] rounded-full bg-primary/8" />
-                <Skeleton className="h-5 w-[45%] rounded-full bg-primary/8" />
-              </div>
-            </section>
-          </div>
-        </div>
-      </main>
+      <div className="relative z-10 flex min-h-dvh items-center justify-center bg-background" role="status">
+        <LoadingBulb size={80} alt="Загрузка заметки" />
+      </div>
     )
   }
 
@@ -249,9 +205,9 @@ export default function DocumentIdPage({ params, iframe = false }: PublicDocumen
 
   if (iframe) {
     return (
-      <div className="min-h-screen bg-background p-3 sm:p-6 text-foreground">
+      <div className="min-h-screen bg-background lg:p-6 text-foreground">
         <div className="mx-auto w-full max-w-5xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[1536px]">
-          <section className="relative overflow-visible rounded-2xl border bg-card shadow-sm transition-all">
+          <section className="relative overflow-visible lg:rounded-2xl bg-card shadow-sm transition-all">
             <CoverBanner
               coverUrl={document.coverImage ?? null}
               preview={true}
@@ -293,35 +249,16 @@ export default function DocumentIdPage({ params, iframe = false }: PublicDocumen
   }
 
   return (
-    <main className="relative z-10 flex min-h-screen flex-col items-center px-3 pb-6 sm:px-6 sm:pb-8 lg:px-8 lg:pb-10 pt-20 sm:pt-24">
-      <div className="relative mx-auto w-full max-w-5xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[1536px] flex flex-col lg:flex-row items-start gap-3 lg:gap-4">
-        <div className="w-full flex items-center justify-between lg:hidden">
-          <BackButton />
-          {isModerator && (
-            <ModeratorPanel
-              _id={document._id}
-              userId={document.userId}
-              shortId={document.shortId}
-              isShort={document.isShort}
-              isPublished={document.isPublished}
-              creatorName={document.creatorName}
-              lastEditor={document.lastEditor}
-              lastEditTime={document.lastEditTime}
-              verifed={document.verifed}
-              content={document.content}
-              title={document.title}
-              isAcrhived={document.isAcrhived}
-            />
-          )}
-        </div>
-
-        <aside className="hidden lg:block shrink-0 sticky top-20 sm:top-24 z-20">
-          <BackButton />
-        </aside>
-
-        <div className="flex-1 min-w-0 w-full">
-          {isModerator && (
-            <div className="hidden lg:flex justify-end mb-3">
+    <>
+      <Navbar logo={showWatermark} />
+      <main className="relative z-10 flex min-h-screen flex-col items-center lg:px-8 lg:pb-10 pt-14 lg:pt-24">
+        <div className="relative mx-auto w-full max-w-5xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[1536px] flex flex-col lg:flex-row items-start lg:gap-4">
+          <div className={cn(
+            "flex w-full items-center justify-between px-3 lg:hidden",
+            document.coverImage ? "absolute top-3 z-20 pointer-events-none [&>button]:pointer-events-auto" : "bg-card py-1"
+          )}>
+            <BackButton />
+            {isModerator && (
               <ModeratorPanel
                 _id={document._id}
                 userId={document.userId}
@@ -336,49 +273,74 @@ export default function DocumentIdPage({ params, iframe = false }: PublicDocumen
                 title={document.title}
                 isAcrhived={document.isAcrhived}
               />
-            </div>
-          )}
-
-          <section className="relative overflow-visible rounded-2xl border bg-card shadow-sm transition-all">
-            <CoverBanner
-              coverUrl={document.coverImage ?? null}
-              preview={true}
-              onOpenModal={() => {}}
-              onRemoveCover={() => {}}
-            />
-
-            <EditorHeader
-              title={document.title}
-              onChangeTitle={() => {}}
-              icon={document.icon ?? null}
-              onChangeIcon={() => {}}
-              onRemoveIcon={() => {}}
-              hasCover={Boolean(document.coverImage)}
-              onAddCover={() => {}}
-              preview={true}
-              onEnterPress={() => {}}
-            />
-
-            <Editor
-              initialContent={document.content}
-              onChange={() => {}}
-              editable={false}
-              documentId={document._id as string}
-            />
-
-            {showWatermark && (
-              <Footer
-                name={creatorDisplayName}
-                team={isOrg}
-                logo={showWatermark}
-                isPrivate={document.isPrivate}
-              />
             )}
-          </section>
+          </div>
 
-          <IframeModal iframeUrl={iframeUrl} />
+          <aside className="hidden lg:block shrink-0 sticky top-20 sm:top-24 z-20">
+            <BackButton />
+          </aside>
+
+          <div className="flex-1 min-w-0 w-full">
+            {isModerator && (
+              <div className="hidden lg:flex justify-end mb-3">
+                <ModeratorPanel
+                  _id={document._id}
+                  userId={document.userId}
+                  shortId={document.shortId}
+                  isShort={document.isShort}
+                  isPublished={document.isPublished}
+                  creatorName={document.creatorName}
+                  lastEditor={document.lastEditor}
+                  lastEditTime={document.lastEditTime}
+                  verifed={document.verifed}
+                  content={document.content}
+                  title={document.title}
+                  isAcrhived={document.isAcrhived}
+                />
+              </div>
+            )}
+
+            <section className="relative overflow-visible lg:rounded-2xl bg-card shadow-sm transition-all">
+              <CoverBanner
+                coverUrl={document.coverImage ?? null}
+                preview={true}
+                onOpenModal={() => {}}
+                onRemoveCover={() => {}}
+              />
+
+              <EditorHeader
+                title={document.title}
+                onChangeTitle={() => {}}
+                icon={document.icon ?? null}
+                onChangeIcon={() => {}}
+                onRemoveIcon={() => {}}
+                hasCover={Boolean(document.coverImage)}
+                onAddCover={() => {}}
+                preview={true}
+                onEnterPress={() => {}}
+              />
+
+              <Editor
+                initialContent={document.content}
+                onChange={() => {}}
+                editable={false}
+                documentId={document._id as string}
+              />
+
+              {showWatermark && (
+                <Footer
+                  name={creatorDisplayName}
+                  team={isOrg}
+                  logo={showWatermark}
+                  isPrivate={document.isPrivate}
+                />
+              )}
+            </section>
+
+            <IframeModal iframeUrl={iframeUrl} />
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </>
   )
 }

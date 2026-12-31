@@ -68,7 +68,7 @@ export function ModeratorPanel({ user }: UserProps) {
     disabled = false,
   ) => {
     if (pendingToggle === toggleName) {
-      return <Loader2 className="h-4 w-4 animate-spin" />;
+      return <Loader2 className="size-4 animate-spin" role="img" aria-label="Обновление настройки" />;
     }
 
     return <Switch checked={checked} disabled={disabled} onCheckedChange={onCheckedChange} />;
@@ -208,7 +208,7 @@ export function ModeratorPanel({ user }: UserProps) {
     <>
       <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
         <DialogTrigger asChild>
-          <Button variant={"outline"} size={"icon"} className="h-8 w-8 rounded-lg border-border/70 bg-background/70 hover:bg-background">
+          <Button variant={"outline"} size={"icon"} className="h-8 w-8 rounded-lg border-0 bg-background/70 hover:bg-background">
             <Menu />
           </Button>
         </DialogTrigger>
@@ -269,7 +269,7 @@ export function ModeratorPanel({ user }: UserProps) {
                   disabled={pendingToggle === "premium"}
                 >
                   {pendingToggle === "premium" ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="size-4 animate-spin" />
                   ) : (
                     "Обновить"
                   )}

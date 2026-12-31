@@ -3,6 +3,7 @@
 import Twemoji from "react-twemoji"
 import { Activity, Archive, ArrowRight, Calendar, Check, ChevronDown, ChevronRight, FolderInput, History, LucideIcon, MoreHorizontal, Pin, PinOff, Plus, Trash } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { DOCUMENT_MENU_ITEM_CLASS, DOCUMENT_MENU_SURFACE_CLASS } from "@/config/const/components.const"
 import { Skeleton } from "@/components/ui/skeleton"
 import { toast } from "react-hot-toast"
 import { useRouter } from "next/navigation"
@@ -183,23 +184,24 @@ export function Item({
             {...(draggableProps ?? {})}
             {...(dragHandleProps ?? {})}
             onClick={onClick} 
-            role="button" 
+            role="button"
+            aria-current={active ? "page" : undefined}
             style={{paddingLeft: level ? `${(level * 12) + 12}px` : "12px"}} 
             className={cn(`group mb-0.5 flex min-h-[34px] w-full items-center rounded-xl py-1.5 pr-2 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10 select-none`,
-            active && "bg-gradient-to-r from-logo-yellow/20 to-logo-cyan/20 text-foreground shadow-sm",
-            isSelected && "bg-logo-yellow/15 text-foreground ring-1 ring-logo-yellow/40",
-            isOtherSelectedDragging && "opacity-40 ring-1 ring-dashed ring-logo-yellow/40",
-            isDragging && "bg-white/95 dark:bg-zinc-900/95 shadow-xl ring-2 ring-logo-yellow/40 text-foreground",
-            isCombineTarget && "bg-logo-yellow/20 dark:bg-logo-yellow/25 ring-2 ring-logo-yellow shadow-lg text-foreground border-logo-yellow/50",
-            isArchiveTarget && "bg-red-500/15 dark:bg-red-500/25 ring-2 ring-red-500 text-red-600 dark:text-red-400 font-semibold shadow-lg",
+            active && "bg-black/[0.07] text-foreground hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/[0.14]",
+            isSelected && "bg-logo-yellow/15 text-foreground",
+            isOtherSelectedDragging && "opacity-40",
+            isDragging && "bg-white/95 dark:bg-zinc-900/95 shadow-xl text-foreground",
+            isCombineTarget && "bg-logo-yellow/20 dark:bg-logo-yellow/25 shadow-lg text-foreground",
+            isArchiveTarget && "bg-red-500/15 dark:bg-red-500/25 text-red-600 dark:text-red-400 font-semibold shadow-lg",
             className
             )}
         >
             {!!id && onSelect && (
                 <div
                     className={cn(
-                        "flex items-center overflow-hidden shrink-0 transition-all duration-200 ease-in-out cursor-pointer",
-                        isSelected
+                        "flex h-5 items-center justify-center overflow-hidden shrink-0 motion-safe:transition-[width,opacity] duration-200 ease-in-out cursor-pointer",
+                        isSelected || isSelectionMode
                             ? "w-5 opacity-100"
                             : "w-0 opacity-0 group-hover:w-5 group-hover:opacity-100"
                     )}
@@ -214,10 +216,10 @@ export function Item({
                         role="checkbox" 
                         aria-checked={isSelected}
                         className={cn(
-                            "flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border transition-all duration-150",
+                            "flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border transition-colors duration-150",
                             isSelected
                                 ? "border-logo-yellow bg-logo-yellow text-zinc-950 shadow-sm ring-1 ring-logo-yellow/50"
-                                : "border-black/40 dark:border-white/40 hover:border-logo-yellow hover:scale-110 bg-background/50"
+                                : "border-black/40 dark:border-white/40 hover:border-logo-yellow bg-background/50"
                         )}
                     >
                         {isSelected && (
@@ -268,7 +270,7 @@ export function Item({
                 </span>
             )}
             {isDragging && selectedCount && selectedCount > 1 && (
-                <div className="absolute -top-1.5 -right-1.5 z-50 flex h-5 min-w-5 items-center justify-center rounded-full bg-logo-yellow px-1.5 text-[10px] font-bold text-zinc-950 shadow-md ring-2 ring-white dark:ring-zinc-950">
+                <div className="absolute -top-1.5 -right-1.5 z-50 flex h-5 min-w-5 items-center justify-center rounded-full bg-logo-yellow px-1.5 text-[10px] font-bold text-zinc-950 shadow-md">
                     {selectedCount}
                 </div>
             )}
@@ -301,8 +303,8 @@ export function Item({
                                 <MoreHorizontal className="h-4 w-4 text-muted-foreground"/>
                             </div>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent className="w-64 rounded-2xl border-white/60 bg-white/95 p-1.5 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-zinc-950/95" align="start" side="right" forceMount>
-                            <DropdownMenuItem onClick={onTogglePin} className="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium gap-2.5 transition hover:bg-black/5 dark:hover:bg-white/10">
+                        <DropdownMenuContent className={cn(DOCUMENT_MENU_SURFACE_CLASS, "w-64")} align="start" side="right" forceMount>
+                            <DropdownMenuItem onClick={onTogglePin} className={DOCUMENT_MENU_ITEM_CLASS}>
                                 {isPinned ? (
                                     <>
                                         <PinOff className="h-4 w-4 text-muted-foreground"/>
@@ -315,34 +317,31 @@ export function Item({
                                     </>
                                 )}
                             </DropdownMenuItem>
-                            <DropdownMenuSeparator className="my-1"/>
-                            <DropdownMenuItem onClick={onMove} className="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium gap-2.5 transition hover:bg-black/5 dark:hover:bg-white/10">
+                            <DropdownMenuItem onClick={onMove} className={DOCUMENT_MENU_ITEM_CLASS}>
                                 <FolderInput className="h-4 w-4 text-muted-foreground"/>
                                 Переместить
                             </DropdownMenuItem>
-                            <DropdownMenuSeparator className="my-1"/>
                             <DropdownMenuItem
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     auditModal.onOpen(id, label);
                                 }}
-                                className="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium gap-2.5 transition hover:bg-black/5 dark:hover:bg-white/10"
+                                className={DOCUMENT_MENU_ITEM_CLASS}
                             >
                                 <Activity className="h-4 w-4 text-muted-foreground"/>
                                 Журнал аудита
                             </DropdownMenuItem>
-                            <DropdownMenuSeparator className="my-1"/>
 
                             {isAdmin && (
                                 <>
-                                    <DropdownMenuItem onClick={onArchive} className="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium gap-2.5 transition hover:bg-black/5 dark:hover:bg-white/10">
+                                    <DropdownMenuItem onClick={onArchive} className={DOCUMENT_MENU_ITEM_CLASS}>
                                         <Archive className="h-4 w-4 text-muted-foreground"/>
                                         Архивировать
                                     </DropdownMenuItem>
                                     <DropdownMenuSeparator className="my-1"/>
                                 </>
                             )}
-                            <div className="rounded-xl border border-black/5 bg-black/[0.03] p-2.5 dark:border-white/5 dark:bg-white/[0.04] space-y-2.5">
+                            <div className="rounded-xl bg-black/[0.03] p-2.5 dark:bg-white/[0.04] space-y-2.5">
                                 {(createdAt || creatorName) && (
                                     <>
                                         <div className="flex items-start gap-2.5">

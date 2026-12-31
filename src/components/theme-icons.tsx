@@ -2,20 +2,26 @@
 
 import { useEffect } from "react"
 import { useTheme } from "next-themes"
+import { usePathname } from "next/navigation"
 
 import { images } from "@/config/routing/image.route"
+import { pages } from "@/config/routing/pages.route"
 
 export function ThemeIcons() {
   const { resolvedTheme } = useTheme()
+  const pathname = usePathname()
 
   useEffect(() => {
     const isBeta =
       window.location.hostname === "dev.notter.su" ||
       window.location.host === "localhost:3001"
 
-    const href = isBeta
-      ? images.ICONS.BETA
-      : images.ICONS.DARK
+    const isAuth = pathname === pages.AUTH_ROOT || pathname.startsWith(`${pages.AUTH_ROOT}/`)
+    const href = isAuth
+      ? images.ICONS.QUAL_ID
+      : isBeta
+        ? images.ICONS.BETA
+        : images.ICONS.DARK
 
     document
       .querySelectorAll<HTMLLinkElement>(
@@ -24,7 +30,7 @@ export function ThemeIcons() {
       .forEach((link) => {
         link.href = href
       })
-  }, [resolvedTheme])
+  }, [pathname, resolvedTheme])
 
   return null
 }

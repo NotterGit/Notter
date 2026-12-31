@@ -11,6 +11,7 @@ import { API } from "@/config/routing/api.route"
 import { fetcher } from "@/lib/fetcher"
 import { createDocument } from "@/actions/create-document"
 import { useAction } from "@/hooks/use-action"
+import { PlanNotice } from "@/components/plan-notice"
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { toast } from "react-hot-toast"
@@ -235,16 +236,23 @@ export function Navigation({ children }: NavigationProps) {
                 isResetting && "transition-all ease-in-out duration-300",
                 isMobile && "w-0"
             )}>
-                <div className="h-full overflow-y-auto custom-scrollbar">
-                    <div onClick={collapse} role="button" className={cn(
-                        "absolute right-0.5 top-3 flex h-7 w-7 items-center justify-center rounded-lg border border-transparent text-muted-foreground opacity-0 transition hover:border-border hover:bg-background/70 group-hover/sidebar:opacity-100",
-                        isMobile && "opacity-100"
-                    )}>
-                        <ChevronsLeft className="h-4 w-4" />
-                    </div>
-
+                <div className={cn("h-full overflow-y-auto custom-scrollbar", !isMobile && "mr-1")}>
                     <div className="border-b border-black/5 px-2 pb-3 pt-2 dark:border-white/10">
-                        <UserItem />
+                        <div className="flex items-center gap-1">
+                            <UserItem />
+                            <button
+                                type="button"
+                                onClick={collapse}
+                                aria-label="Свернуть боковую панель"
+                                title="Свернуть боковую панель"
+                                className={cn(
+                                    "flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground opacity-0 transition-colors hover:bg-background/70 hover:text-foreground group-hover/sidebar:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring",
+                                    isMobile && "opacity-100"
+                                )}
+                            >
+                                <ChevronsLeft className="size-4" />
+                            </button>
+                        </div>
                         <Item label="Поиск" icon={Search} isSearch onClick={seacrh.onOpen} />
                         <Item label="Настройки" icon={Settings2} onClick={settings.onOpen} shortcut="k" />
                         <Item label="Журнал аудита" icon={Activity} onClick={() => auditModal.onOpen()} shortcut="i" />
@@ -271,8 +279,8 @@ export function Navigation({ children }: NavigationProps) {
                         <DocumentList onCreateDocument={handleCreate} />
                     </div>
 
-                    <div className="mx-3 mt-4 rounded-2xl border border-black/5 bg-background/60 p-3 dark:border-white/10 dark:bg-zinc-900/60">
-                        <div className="text-xs uppercase tracking-wide text-muted-foreground">
+                    <div className="mx-3 mt-4 rounded-2xl bg-background/60 p-3 dark:bg-zinc-900/60">
+                        <div className="text-sm font-medium text-muted-foreground">
                             Лимиты пространства
                         </div>
                         {isLimitsLoading ? (
@@ -291,7 +299,7 @@ export function Navigation({ children }: NavigationProps) {
                                     </div>
                                     <Skeleton className="mt-2 h-3 w-full rounded-2xl bg-primary/8" />
                                 </div>
-                                <Link className="text-sm text-primary/50 hover:text-primary transition-colors duration-200" href={pages.BUY}>
+                                <Link className="text-link text-sm text-muted-foreground" href={pages.BUY}>
                                     Увеличить лимиты
                                 </Link>
                             </div>
@@ -308,16 +316,16 @@ export function Navigation({ children }: NavigationProps) {
                                 <Progress value={publicDocumentProgress} max={100} className={`mt-2 h-2 ${getProgressColor(publicDocumentProgress)}`} />
 
                                 {(documentCount >= documentLimit || documentPublicCount >= publicDocumentLimit) ? (
-                                    <div className="mt-3 rounded-xl border border-red-300/50 bg-red-50/70 p-2 text-xs text-red-700 dark:border-red-400/20 dark:bg-red-950/40 dark:text-red-200">
-                                        <span>Достигнут лимит по заметкам. Оформите{" "}</span>
-                                        <Link href={pages.BUY} className="group inline-flex transition-all duration-300">
-                                            <span className="group-hover:text-logo-yellow transition-colors duration-300 mr-0.5">Notter</span>
-                                            <span className="group-hover:text-logo-cyan transition-colors duration-300">Gem</span>
-                                        </Link>
+                                    <div className="mt-3">
+                                        <PlanNotice
+                                            title={documentCount >= documentLimit ? "Лимит заметок" : "Лимит публикаций"}
+                                            description="Больше места с Notter Gem."
+                                            href={pages.BUY}
+                                        />
                                     </div>
                                 ) : (
                                     <div className="mt-2">
-                                        <Link className="text-sm text-primary/50 hover:text-primary transition-colors duration-200" href={pages.BUY}>
+                                        <Link className="text-link text-sm text-muted-foreground" href={pages.BUY}>
                                             Увеличить лимиты
                                         </Link>
                                     </div>
@@ -326,7 +334,9 @@ export function Navigation({ children }: NavigationProps) {
                         )}
                     </div>
                 </div>
-                <div onMouseDown={handleMouseDown} onClick={resetWidth} className="absolute right-0 top-0 h-full w-1 cursor-ew-resize bg-transparent opacity-0 transition group-hover/sidebar:opacity-100 resize-handle" />
+                {!isMobile && !isCollapsed && (
+                    <div onMouseDown={handleMouseDown} onClick={resetWidth} className="absolute right-0 top-0 h-full w-1 cursor-ew-resize bg-transparent opacity-0 group-hover/sidebar:opacity-100 resize-handle" />
+                )}
             </aside>
 
             <div className="flex flex-col flex-1 h-full min-w-0 overflow-hidden relative">
@@ -351,7 +361,7 @@ export function Navigation({ children }: NavigationProps) {
                     )}
                 </div>
 
-                <main className="relative z-10 flex-1 overflow-y-auto">
+                <main className="relative z-10 flex-1 overflow-y-auto custom-scrollbar">
                     {children}
                 </main>
             </div>

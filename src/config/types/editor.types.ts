@@ -173,7 +173,7 @@ export interface CoverModalProps {
   isOpen: boolean
   onClose: () => void
   currentCoverUrl: string | null
-  onSelectCover: (url: string) => void
+  onSelectCover: (url: string) => void | Promise<unknown>
   onRemoveCover: () => void
   onUploadFile?: (file: File) => Promise<string>
 }

@@ -13,7 +13,7 @@ import Color from "@tiptap/extension-color"
 import Highlight from "@tiptap/extension-highlight"
 import TextStyle from "@tiptap/extension-text-style"
 import toast from "react-hot-toast"
-import { Sparkles, Copy, RotateCcw, CheckCircle2 } from "lucide-react"
+import { Sparkles, Copy, RotateCcw, CheckCircle2, Loader2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -184,7 +184,8 @@ export default function EditorPrototypePage() {
 
   if (!editor) {
     return (
-      <div className="flex h-96 items-center justify-center text-sm text-muted-foreground">
+      <div className="flex h-96 items-center justify-center gap-2 text-sm text-muted-foreground" role="status">
+        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
         Загрузка редактора…
       </div>
     )
@@ -195,8 +196,8 @@ export default function EditorPrototypePage() {
   const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0
 
   return (
-    <main className="mx-auto w-full max-w-5xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[1536px] px-4 py-6 sm:px-8 sm:py-10 transition-all">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <main className="mx-auto w-full max-w-5xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[1536px] lg:px-8 lg:py-10 transition-all">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 max-lg:px-4 max-lg:pt-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
@@ -219,12 +220,12 @@ export default function EditorPrototypePage() {
             variant="outline"
             size="sm"
             onClick={copyJson}
-            className="h-8 gap-1.5 text-xs cursor-pointer"
+            className="h-8 gap-1.5 border-0 text-xs cursor-pointer"
           >
             <Copy size={13} />
             <span>Копировать JSON</span>
           </Button>
-          <label className="inline-flex h-8 items-center gap-2 rounded-md border px-2.5 text-xs cursor-pointer select-none">
+          <label className="inline-flex h-8 items-center gap-2 rounded-md bg-muted px-2.5 text-xs cursor-pointer select-none">
             <input
               type="checkbox"
               checked={previewMode}
@@ -233,7 +234,7 @@ export default function EditorPrototypePage() {
             />
             Preview mode
           </label>
-          <label className="inline-flex h-8 items-center gap-2 rounded-md border px-2.5 text-xs cursor-pointer select-none">
+          <label className="inline-flex h-8 items-center gap-2 rounded-md bg-muted px-2.5 text-xs cursor-pointer select-none">
             <input
               type="checkbox"
               checked={!showToolbar}
@@ -247,7 +248,7 @@ export default function EditorPrototypePage() {
             variant="outline"
             size="sm"
             onClick={reset}
-            className="h-8 gap-1.5 text-xs cursor-pointer"
+            className="h-8 gap-1.5 border-0 text-xs cursor-pointer"
           >
             <RotateCcw size={13} />
             <span>Сбросить</span>
@@ -255,7 +256,7 @@ export default function EditorPrototypePage() {
         </div>
       </div>
 
-      <section className="relative overflow-visible rounded-2xl border bg-card shadow-sm transition-all focus-within:ring-2 focus-within:ring-primary/20">
+      <section className="relative overflow-visible lg:rounded-2xl bg-card shadow-sm transition-all">
         <CoverBanner
           coverUrl={meta.coverImage}
           preview={previewMode}
@@ -302,7 +303,7 @@ export default function EditorPrototypePage() {
           <EditorContent editor={editor} />
         </div>
 
-        <div className="flex min-h-10 items-center justify-between rounded-b-2xl border-t bg-muted/20 px-4 py-2 text-xs text-muted-foreground">
+        <div className="flex min-h-10 items-center justify-between lg:rounded-b-2xl border-t bg-muted/20 px-4 py-2 text-xs text-muted-foreground">
           <div className="flex items-center gap-3">
             <span>
               {wordCount} {wordCount === 1 ? "слово" : "слов"}

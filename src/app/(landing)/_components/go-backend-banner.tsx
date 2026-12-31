@@ -3,15 +3,16 @@
 import { useEffect, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { ExternalLink, X } from "lucide-react"
+import { ExternalLink, FlaskConical, MessageSquare, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
-  DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog"
 import { links } from "@/config/routing/links.route"
 import { images } from "@/config/routing/image.route"
@@ -49,10 +50,10 @@ export function GoBackendBanner() {
   }
 
   return (
-    <>
+    <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
       <div className="pointer-events-none fixed left-0 right-0 top-16 z-[60] px-4">
         <div
-          className={`pointer-events-auto relative mx-auto flex w-full max-w-6xl flex-col gap-3 rounded-lg border bg-background/95 px-4 py-3 text-left shadow-lg backdrop-blur transition-all duration-200 ease-out sm:flex-row sm:items-center sm:justify-between ${
+          className={`pointer-events-auto relative mx-auto flex w-full max-w-6xl flex-col gap-3 rounded-lg bg-background/95 px-4 py-3 text-left shadow-lg backdrop-blur transition-all duration-200 ease-out sm:flex-row sm:items-center sm:justify-between ${
             isVisible ? "translate-y-0 opacity-100" : "-translate-y-3 opacity-0"
           }`}
         >
@@ -72,21 +73,22 @@ export function GoBackendBanner() {
                 Не Go, так C++
               </h2>
               <p className="text-sm text-muted-foreground">
-                Второй экспереиментальный Бекенд
+                Второй экспериментальный бэкенд
               </p>
             </div>
           </div>
 
           <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => setIsModalOpen(true)}
-              className="w-full"
-            >
-              Подробнее
-            </Button>
+            <DialogTrigger asChild>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                className="w-full"
+              >
+                Подробнее
+              </Button>
+            </DialogTrigger>
             <Button
               type="button"
               size="icon"
@@ -101,37 +103,53 @@ export function GoBackendBanner() {
         </div>
       </div>
 
-      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="overflow-hidden p-0 sm:max-w-md">
-          <div className="relative flex h-64 items-center justify-center overflow-hidden border-b px-6">
-            <Image
-              src={images.LANDING.INAPI}
-              alt="InAPI"
-              width={480}
-              height={360}
-              className="h-full w-auto object-contain"
-              sizes="(min-width: 640px) 432px, 100vw"
-              unoptimized
-            />
+      <DialogContent className="custom-scrollbar max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-lg gap-0 overflow-y-auto rounded-2xl p-4 text-left shadow-xl sm:rounded-2xl sm:p-6 md:max-w-3xl md:grid-cols-[minmax(0,1fr)_15rem] md:gap-6 motion-reduce:data-[state=open]:animate-none motion-reduce:data-[state=closed]:animate-none [&>button:last-child]:grid [&>button:last-child]:size-8 [&>button:last-child]:place-items-center [&>button:last-child]:rounded-lg">
+        <div className="min-w-0 px-1">
+          <div className="space-y-3 pr-9 md:pr-0">
+            <DialogTitle className="text-balance text-xl leading-tight sm:text-2xl">
+              Тестируем бэкенд на C++
+            </DialogTitle>
+          </div>
+          <DialogDescription className="py-5 text-pretty text-sm leading-6 text-foreground/85">
+            Эксперимент с Go не оправдал наших ожиданий. Сейчас мы тестируем второй вариант бэкенда Notter на C++ с нашей собственной библиотекой <a className="font-medium text-cyan-400 hover:opacity-80" href={links.INAPI}>InAPI</a>
+          </DialogDescription>
+
+          <div className="flex items-start gap-3 border-t pt-5 pb-6">
+            <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted">
+              <MessageSquare aria-hidden="true" className="size-4" />
+            </div>
+            <div className="min-w-0 space-y-1">
+              <h3 className="text-sm font-semibold">Помогите нам с тестированием</h3>
+              <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
+                Расскажите, как работает Notter, и сообщите о проблемах, если что-то пошло не так.
+              </p>
+            </div>
           </div>
 
-          <div className="space-y-5 p-6 pt-5">
-            <DialogHeader>
-              <DialogTitle className="text-left">Может на плюсах?</DialogTitle>
-              <DialogDescription className="text-sm leading-6 text-foreground/80 text-left">
-                Бекенд на Go не показал себя с лучшей стороны, поэтому мы решили попробовать другой язык. Сейчас тестируем второй экспериментальный Бекенд на C++ на нашей собственной библиотеке InAPI. Если хотите помочь нам в тестировании, пожалуйста, оставьте отзыв заполнив форму
-              </DialogDescription>
-            </DialogHeader>
-
-            <Button asChild className="w-full sm:w-fit">
-              <Link href={links.FEEDBACK} target="_blank" rel="noreferrer">
-                Открыть форму
-                <ExternalLink className="h-4 w-4" />
+          <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+            <DialogClose asChild>
+              <Button type="button" variant="ghost" className="h-11 cursor-pointer px-5">
+                Не сейчас
+              </Button>
+            </DialogClose>
+            <Button asChild className="h-11 cursor-pointer px-5">
+              <Link href={links.FEEDBACK} target="_blank" rel="noreferrer" aria-label="Оставить отзыв (откроется в новой вкладке)">
+                Оставить отзыв
+                <ExternalLink aria-hidden="true" className="size-4" />
               </Link>
             </Button>
           </div>
-        </DialogContent>
-      </Dialog>
-    </>
+        </div>
+
+        <div className="hidden items-center justify-center rounded-xl px-5 py-10 md:flex">
+          <Image
+            src={images.LANDING.INAPI}
+            alt=""
+            width={300}
+            height={300}
+          />
+        </div>
+      </DialogContent>
+    </Dialog>
   )
 }

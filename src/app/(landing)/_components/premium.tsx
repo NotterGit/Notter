@@ -31,7 +31,7 @@ export function Premium() {
 
         <p className="text-muted-foreground text-sm sm:text-base">Подписка, улучшающая и делающая работу еще приятнее</p>
 
-        <div className="inline-flex items-center justify-center rounded-xl border border-border/60 bg-muted/50 p-1 backdrop-blur-sm">
+        <div className="inline-flex items-center justify-center rounded-xl bg-muted/50 p-1 backdrop-blur-sm">
           <Button
             size="sm"
             onClick={() => toggleAccountType("personal")}
@@ -55,11 +55,9 @@ export function Premium() {
         <PremiumCard
           title="Free"
           price={freePrice}
-          className="border-gray-300 dark:border-zinc-700"
           features={[
             `До ${limits.free.documents} заметок`,
             `До ${limits.free.publicDocuments} публичных заметок`,
-            `До ${limits.free.aiGenerationsPerWeek} генераций Q.AI в неделю`,
             `Загрузка изображений до ${limits.free.uploadMb} МБ`,
             "Хранение в архиве до 7 дней",
           ]}
@@ -69,12 +67,10 @@ export function Premium() {
           title="Amber"
           price={amberPrice}
           isPopular
-          className="border-yellow-300 dark:border-yellow-300/40"
           icon={images.BADGES.AMBER}
           features={[
             `До ${limits.amber.documents} заметок`,
             `До ${limits.amber.publicDocuments} публичных заметок`,
-            `До ${limits.amber.aiGenerationsPerWeek} генераций Q.AI в неделю`,
             `Загрузка изображений до ${limits.amber.uploadMb} МБ`,
             "Сокращенные ссылки для публичных заметок",
             "Уникальный значок в профиле",
@@ -85,13 +81,11 @@ export function Premium() {
         <PremiumCard
           title="Diamond"
           price={diamondPrice}
-          className="border-cyan-300 dark:border-cyan-300/40"
           icon={images.BADGES.DIAMOND}
           features={[
             "Все преимущества Amber",
             `До ${limits.diamond.documents} заметок`,
             `До ${limits.diamond.publicDocuments} публичных заметок`,
-            `До ${limits.diamond.aiGenerationsPerWeek} генераций Q.AI в неделю`,
             `Загрузка изображений до ${limits.diamond.uploadMb} МБ`,
             "Хранение в архиве до 90 дней",
             "Кастомные ссылки",
@@ -102,7 +96,7 @@ export function Premium() {
         />
       </div>
 
-      <div className="mt-10 overflow-hidden rounded-2xl border border-border/60 bg-card/60 dark:bg-zinc-900/40 p-4 backdrop-blur-md">
+      <div className="mt-10 overflow-hidden rounded-2xl bg-card/60 dark:bg-zinc-900/40 p-4 shadow-sm backdrop-blur-md">
         <Table>
           <TableCaption>Сравнение лимитов тарифов</TableCaption>
           <TableHeader>
@@ -125,12 +119,6 @@ export function Premium() {
               <TableCell>{limits.free.publicDocuments}</TableCell>
               <TableCell className="font-medium text-yellow-400">{limits.amber.publicDocuments}</TableCell>
               <TableCell className="font-medium text-cyan-500">{limits.diamond.publicDocuments}</TableCell>
-            </TableRow>
-            <TableRow className="border-border/40">
-              <TableCell className="font-medium">Генерации Q.AI в неделю</TableCell>
-              <TableCell>{limits.free.aiGenerationsPerWeek}</TableCell>
-              <TableCell className="font-medium text-yellow-400">{limits.amber.aiGenerationsPerWeek}</TableCell>
-              <TableCell className="font-medium text-cyan-500">{limits.diamond.aiGenerationsPerWeek}</TableCell>
             </TableRow>
             <TableRow className="border-border/40">
               <TableCell className="font-medium">Максимальный размер загружаемых изображений</TableCell>

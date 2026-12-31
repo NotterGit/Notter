@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client"
 
+import { isTouchInput } from "@/lib/mobile-focus"
 import { useEffect, useState, useRef, useMemo } from "react"
 import {
   Dialog,
@@ -153,8 +154,7 @@ export function CoverModal({
     if (allImages.length === 0) return
     const randomUrl =
       allImages[Math.floor(Math.random() * allImages.length)] ?? defaultBgImage
-    onSelectCover(randomUrl)
-    toast.success("Случайная обложка выбрана")
+    if (!onSelectCover(randomUrl)) toast.success("Случайная обложка выбрана")
     onClose()
   }
 
@@ -164,8 +164,7 @@ export function CoverModal({
       toast.error("Введите корректную ссылку на изображение")
       return
     }
-    onSelectCover(trimmed)
-    toast.success("Обложка по ссылке применена")
+    if (!onSelectCover(trimmed)) toast.success("Обложка по ссылке применена")
     setCustomUrl("")
     onClose()
   }
@@ -180,12 +179,11 @@ export function CoverModal({
     try {
       if (onUploadFile) {
         const uploadedUrl = await onUploadFile(file)
-        onSelectCover(uploadedUrl)
+        void onSelectCover(uploadedUrl)
       } else {
         const compressedDataUrl = await compressImageForStorage(file)
-        onSelectCover(compressedDataUrl)
+        if (!onSelectCover(compressedDataUrl)) toast.success("Обложка успешно загружена")
       }
-      toast.success("Обложка успешно загружена")
       onClose()
     } catch {
       toast.error("Не удалось загрузить или обработать изображение")
@@ -216,7 +214,7 @@ export function CoverModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-2xl p-0 overflow-hidden sm:rounded-2xl">
+      <DialogContent className="max-w-2xl border-0 p-0 overflow-hidden sm:rounded-2xl">
         <DialogHeader className="px-6 pt-5 pb-3 border-b">
           <div className="flex items-center justify-between">
             <div>
@@ -283,7 +281,7 @@ export function CoverModal({
           </div>
         </DialogHeader>
 
-        <div className="p-6 max-h-[440px] overflow-y-auto">
+        <div className="p-6 max-h-[440px] overflow-y-auto custom-scrollbar">
           {activeTab === "gallery" && (
             <div className="space-y-4">
               {isLoadingCollections ? (
@@ -305,7 +303,7 @@ export function CoverModal({
                 </div>
               ) : (
                 <>
-                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 -mx-0.5 px-0.5 scrollbar-none">
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 -mx-0.5 px-0.5 custom-scrollbar">
                     {collections.map((col) => {
                       const isActive = activeCollection?.folder === col.folder
                       return (
@@ -426,7 +424,7 @@ export function CoverModal({
                       if (e.key === "Enter") handleApplyCustomUrl()
                     }}
                     className="h-9 text-xs"
-                    autoFocus
+                    autoFocus={!isTouchInput()}
                   />
                   <Button
                     type="button"
@@ -442,7 +440,7 @@ export function CoverModal({
               </div>
 
               {customUrl.trim() && (
-                <div className="mt-4 overflow-hidden rounded-xl border bg-muted/30 p-2">
+                <div className="mt-4 overflow-hidden rounded-xl bg-muted/30 p-2">
                   <p className="text-[11px] font-medium text-muted-foreground mb-1.5 px-1">
                     Предпросмотр:
                   </p>

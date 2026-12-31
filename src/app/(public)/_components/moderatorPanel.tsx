@@ -66,7 +66,7 @@ export function ModeratorPanel({
     onCheckedChange: (value: boolean) => void,
   ) => {
     if (pendingSwitch === field) {
-      return <Loader2 className="h-4 w-4 animate-spin" />;
+      return <Loader2 className="size-4 animate-spin" role="img" aria-label="Обновление настройки" />;
     }
 
     return <Switch checked={checked} onCheckedChange={onCheckedChange} />;
@@ -173,7 +173,7 @@ export function ModeratorPanel({
   return (
     <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
       <DialogTrigger asChild>
-        <Button onClick={() => setDialogOpen(true)} variant={"outline"} size={"icon"} className="h-8 w-8 rounded-lg border-border/70 bg-background/70 hover:bg-background">
+        <Button onClick={() => setDialogOpen(true)} variant={"outline"} size={"icon"} className="h-8 w-8 rounded-lg border-0 bg-background/70 hover:bg-background">
           <Menu />
         </Button>
       </DialogTrigger>

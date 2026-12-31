@@ -26,8 +26,28 @@ export const bgCollectionsConfig: BgCollectionConfig[] = [
     folder: "collection_colors",
   },
   {
-    name: "Город и работа",
-    folder: "collection_3",
+    name: "Mac",
+    folder: "collection_mac",
+  },
+  {
+    name: "Город",
+    folder: "collection_city",
+  },
+  {
+    name: "Небо",
+    folder: "collection_sky",
+  },
+  {
+    name: "Природа",
+    folder: "collection_nature",
+  },
+  {
+    name: "Атмосфера",
+    folder: "collection_atmosphere",
+  },
+  {
+    name: "Кодинг и работа",
+    folder: "collection_work",
   },
 ];
 

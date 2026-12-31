@@ -14,8 +14,8 @@ export default function Landing() {
         <GoBackendBanner />
 
         <div className="relative mx-auto w-full max-w-6xl">
-          <div className="absolute -right-20 -top-20 -z-10 h-72 w-72 rounded-full bg-logo-yellow opacity-30 blur-3xl dark:bg-logo-light-yellow" />
-          <div className="absolute -bottom-36 -left-24 -z-10 h-96 w-96 rounded-full bg-logo-cyan opacity-20 blur-3xl" />
+          <div className="absolute -right-20 -top-20 -z-10 h-56 w-56 rounded-full bg-logo-yellow opacity-15 blur-3xl dark:bg-logo-light-yellow" />
+          <div className="absolute -bottom-36 -left-24 -z-10 h-72 w-72 rounded-full bg-logo-cyan opacity-10 blur-3xl" />
           <Heading />
         </div>
 

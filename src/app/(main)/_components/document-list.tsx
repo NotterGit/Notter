@@ -33,6 +33,7 @@ import type { DocumentListProps, DocumentTreeItem } from "@/config/types/main.ty
 import {
   buildChildrenMap,
   flattenTree,
+  getReorderUpdates,
   getTargetPlacement,
   isDescendant,
 } from "@/lib/document-tree"
@@ -179,8 +180,7 @@ export function DocumentList({
 
     if (!documents) return
 
-    const isSelectionDrag = selectedDocIds.has(draggableId)
-    const movingIds = isSelectionDrag
+    const movingIds = selectedDocIds.has(draggableId)
       ? Array.from(selectedDocIds)
       : [draggableId]
 
@@ -235,243 +235,38 @@ export function DocumentList({
       return
     }
 
-    if (combine) {
-      const targetParentId = combine.draggableId
-
-      if (movingIds.includes(targetParentId)) {
-        toast.error("Нельзя переместить заметку внутрь самой себя")
-        return
-      }
-
-      if (movingIds.some((id) => isDescendant(id, targetParentId, documents))) {
-        toast.error("Нельзя переместить заметку внутрь её дочерних заметок")
-        return
-      }
-
-      const movingDocs = documents.filter((d) => movingIds.includes(d._id))
-      if (!movingDocs.length) return
-
-      const sourceParentKeys = new Set<string>()
-      for (const doc of movingDocs) {
-        const pKey = doc.parentDocument ? (doc.parentDocument as string) : "root"
-        if (pKey !== targetParentId) {
-          sourceParentKeys.add(pKey)
-        }
-      }
-
-      let sourceUpdates: Array<{
-        id: string
-        order: number
-        parentDocument?: string | null
-      }> = []
-
-      for (const pKey of sourceParentKeys) {
-        const pId = pKey === "root" ? null : pKey
-        const siblings = (childrenMap.get(pKey) || []).filter(
-          (d) => !movingIds.includes(d._id)
-        )
-        const updates = siblings.map((doc, index) => ({
-          id: doc._id,
-          order: index,
-          parentDocument: pId,
-        }))
-        sourceUpdates = [...sourceUpdates, ...updates]
-      }
-
-      const targetSiblings = (childrenMap.get(targetParentId) || []).filter(
-        (d) => !movingIds.includes(d._id)
-      )
-
-      const targetUpdates = movingDocs.map((doc, index) => ({
-        id: doc._id,
-        order: targetSiblings.length + index,
-        parentDocument: targetParentId,
-      }))
-
-      setExpanded((prev) => ({
-        ...prev,
-        [targetParentId]: true,
-      }))
-
-      const promise = executeReorder({
-        userId: orgId,
-        items: [...sourceUpdates, ...targetUpdates],
-        lastEditor: user?.username as string,
-        lastEditTime: getCurrentEditTime(),
-      }).then(() => {
-        onClearSelection()
-      })
-
-      const count = movingDocs.length
-      toast.promise(promise, {
-        loading: count > 1 ? "Перемещение заметок внутрь..." : "Перемещение внутрь заметки...",
-        success: count > 1 ? `Заметки перемещены внутрь (${count})` : "Заметка перемещена внутрь",
-        error: "Не удалось переместить заметку",
-      })
+    if (!combine && destination?.droppableId === source.droppableId && destination.index === source.index) {
       return
     }
 
-    if (!destination) {
-      return
-    }
-
-    if (destination.index === source.index && !isSelectionDrag) {
-      return
-    }
-
-    if (movingIds.length === 1) {
-      const singleId = movingIds[0]
-      const draggedDoc = documents.find((d) => d._id === singleId)
-      if (!draggedDoc) return
-
-      const { targetParentId, targetOrder } = getTargetPlacement(
-        singleId,
-        destination.index,
-        visibleItems,
-        childrenMap
-      )
-
-      if (targetParentId === singleId) {
-        toast.error("Нельзя переместить заметку внутрь самой себя")
-        return
-      }
-
-      if (isDescendant(singleId, targetParentId, documents)) {
-        toast.error("Нельзя переместить заметку внутрь её дочерних заметок")
-        return
-      }
-
-      const sourceParentId = draggedDoc.parentDocument
-        ? (draggedDoc.parentDocument as string)
-        : undefined
-
-      const isSameParent = sourceParentId === targetParentId
-
-      const sourceSiblings = (childrenMap.get(sourceParentId ?? "root") || [])
-        .filter((d) => d._id !== singleId)
-
-      let itemsToUpdate: Array<{
-        id: string
-        order: number
-        parentDocument?: string | null
-      }> = []
-
-      if (isSameParent) {
-        const newSiblings = Array.from(sourceSiblings)
-        const clampedOrder = Math.max(0, Math.min(targetOrder, newSiblings.length))
-        newSiblings.splice(clampedOrder, 0, draggedDoc)
-
-        itemsToUpdate = newSiblings.map((doc, index) => ({
-          id: doc._id,
-          order: index,
-          parentDocument: sourceParentId ?? null,
-        }))
-      } else {
-        const sourceUpdates = sourceSiblings.map((doc, index) => ({
-          id: doc._id,
-          order: index,
-          parentDocument: sourceParentId ?? null,
-        }))
-
-        const targetSiblings = (childrenMap.get(targetParentId ?? "root") || [])
-          .filter((d) => d._id !== singleId)
-        const clampedOrder = Math.max(0, Math.min(targetOrder, targetSiblings.length))
-        targetSiblings.splice(clampedOrder, 0, draggedDoc)
-
-        const targetUpdates = targetSiblings.map((doc, index) => ({
-          id: doc._id,
-          order: index,
-          parentDocument: targetParentId ?? null,
-        }))
-
-        itemsToUpdate = [...sourceUpdates, ...targetUpdates]
-
-        if (targetParentId) {
-          setExpanded((prev) => ({
-            ...prev,
-            [targetParentId]: true,
-          }))
-        }
-      }
-
-      const promise = executeReorder({
-        userId: orgId,
-        items: itemsToUpdate,
-        lastEditor: user?.username as string,
-        lastEditTime: getCurrentEditTime(),
-      }).then(() => {
-        onClearSelection()
-      })
-
-      toast.promise(promise, {
-        loading: "Перемещение заметки...",
-        success: "Порядок заметок обновлен",
-        error: "Не удалось переместить заметку",
-      })
-      return
-    }
-
-    const movingDocs = documents.filter((d) => movingIds.includes(d._id))
+    const movingDocs = documents.filter((doc) => movingIds.includes(doc._id))
     if (!movingDocs.length) return
 
     const movingIdSet = new Set(movingIds)
-    const { targetParentId, targetOrder } = getTargetPlacement(
-      movingIdSet,
-      destination.index,
-      visibleItems,
-      childrenMap
-    )
+    const placement = combine
+      ? {
+          targetParentId: combine.draggableId,
+          targetOrder: childrenMap.get(combine.draggableId)?.length ?? 0,
+        }
+      : destination
+        ? getTargetPlacement(movingIdSet, destination.index, visibleItems, childrenMap)
+        : null
+    if (!placement) return
+    const { targetParentId, targetOrder } = placement
+    const count = movingDocs.length
 
     if (targetParentId && movingIdSet.has(targetParentId)) {
-      toast.error("Нельзя переместить заметки внутрь себя")
+      toast.error(count > 1 ? "Нельзя переместить заметки внутрь себя" : "Нельзя переместить заметку внутрь самой себя")
       return
     }
 
     if (movingIds.some((id) => isDescendant(id, targetParentId, documents))) {
-      toast.error("Нельзя переместить заметки внутрь их дочерних заметок")
+      toast.error(count > 1 ? "Нельзя переместить заметки внутрь их дочерних заметок" : "Нельзя переместить заметку внутрь её дочерних заметок")
       return
     }
 
-    const sourceParentKeys = new Set<string>()
-    for (const doc of movingDocs) {
-      const pKey = doc.parentDocument ? (doc.parentDocument as string) : "root"
-      sourceParentKeys.add(pKey)
-    }
-
-    let sourceUpdates: Array<{
-      id: string
-      order: number
-      parentDocument?: string | null
-    }> = []
-
-    for (const pKey of sourceParentKeys) {
-      const pId = pKey === "root" ? null : pKey
-      if (pId === targetParentId) continue
-
-      const siblings = (childrenMap.get(pKey) || []).filter(
-        (d) => !movingIdSet.has(d._id)
-      )
-      const updates = siblings.map((doc, index) => ({
-        id: doc._id,
-        order: index,
-        parentDocument: pId,
-      }))
-      sourceUpdates = [...sourceUpdates, ...updates]
-    }
-
-    const targetParentKey = targetParentId ?? "root"
-    const targetSiblings = (childrenMap.get(targetParentKey) || []).filter(
-      (d) => !movingIdSet.has(d._id)
-    )
-    const newTargetSiblings = Array.from(targetSiblings)
-    const clampedOrder = Math.max(0, Math.min(targetOrder, newTargetSiblings.length))
-    newTargetSiblings.splice(clampedOrder, 0, ...movingDocs)
-
-    const targetUpdates = newTargetSiblings.map((doc, index) => ({
-      id: doc._id,
-      order: index,
-      parentDocument: targetParentId ?? null,
-    }))
+    const items = getReorderUpdates(movingDocs, targetParentId, targetOrder, childrenMap)
+    if (!items.length) return
 
     if (targetParentId) {
       setExpanded((prev) => ({
@@ -482,17 +277,26 @@ export function DocumentList({
 
     const promise = executeReorder({
       userId: orgId,
-      items: [...sourceUpdates, ...targetUpdates],
+      items,
       lastEditor: user?.username as string,
       lastEditTime: getCurrentEditTime(),
     }).then(() => {
       onClearSelection()
     })
 
+    if (combine) {
+      toast.promise(promise, {
+        loading: count > 1 ? "Перемещение заметок внутрь..." : "Перемещение внутрь заметки...",
+        success: count > 1 ? `Заметки перемещены внутрь (${count})` : "Заметка перемещена внутрь",
+        error: "Не удалось переместить заметку",
+      })
+      return
+    }
+
     toast.promise(promise, {
-      loading: "Перемещение заметок...",
-      success: `Порядок заметок обновлен (${movingDocs.length})`,
-      error: "Не удалось переместить заметки",
+      loading: count > 1 ? "Перемещение заметок..." : "Перемещение заметки...",
+      success: count > 1 ? `Порядок заметок обновлен (${count})` : "Порядок заметок обновлен",
+      error: count > 1 ? "Не удалось переместить заметки" : "Не удалось переместить заметку",
     })
   }
 
@@ -518,7 +322,7 @@ export function DocumentList({
     return (
       <>
         {isSelectionMode && (
-          <div className="mb-2 flex items-center justify-between gap-1.5 rounded-xl border border-logo-yellow/30 bg-logo-yellow/10 px-2 py-1.5 text-xs backdrop-blur-md dark:border-logo-yellow/20 dark:bg-logo-yellow/15 animate-in fade-in slide-in-from-top-1 duration-150">
+          <div className="mb-2 flex items-center justify-between gap-1.5 rounded-xl bg-logo-yellow/10 px-2 py-1.5 text-xs backdrop-blur-md dark:bg-logo-yellow/15 animate-in fade-in slide-in-from-top-1 duration-150">
             <div className="flex items-center gap-1.5 font-medium text-foreground">
               <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-logo-yellow px-1 text-[10px] font-bold text-zinc-950">
                 {selectedDocIds.size}
@@ -574,7 +378,7 @@ export function DocumentList({
             <Item label="Архив" icon={Archive} />
           </PopoverTrigger>
           <PopoverContent
-            className="z-[99999] w-80 rounded-2xl border-white/60 bg-white/90 p-0 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-zinc-950/90"
+            className="z-[99999] w-80 rounded-2xl border-0 bg-white/90 p-0 shadow-2xl backdrop-blur-xl dark:bg-zinc-950/90"
             side={isMobile ? "bottom" : "right"}
           >
             <TrashBox />
@@ -587,7 +391,7 @@ export function DocumentList({
   return (
     <DragDropContext onDragStart={onDragStart} onDragEnd={onDragEnd}>
       {isSelectionMode && (
-        <div className="mb-2 flex items-center justify-between gap-1.5 rounded-xl border border-logo-yellow/30 bg-logo-yellow/10 px-2 py-1.5 text-xs backdrop-blur-md dark:border-logo-yellow/20 dark:bg-logo-yellow/15 animate-in fade-in slide-in-from-top-1 duration-150">
+        <div className="mb-2 flex items-center justify-between gap-1.5 rounded-xl bg-logo-yellow/10 px-2 py-1.5 text-xs backdrop-blur-md dark:bg-logo-yellow/15 animate-in fade-in slide-in-from-top-1 duration-150">
           <div className="flex items-center gap-1.5 font-medium text-foreground">
             <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-logo-yellow px-1 text-[10px] font-bold text-zinc-950">
               {selectedDocIds.size}
@@ -620,7 +424,7 @@ export function DocumentList({
             {...provided.droppableProps}
             className={cn(
               "min-h-[4px] rounded-xl transition-colors duration-150 py-0.5",
-              snapshot.isDraggingOver && "bg-logo-yellow/10 dark:bg-logo-yellow/15 ring-2 ring-logo-yellow/30"
+              snapshot.isDraggingOver && "bg-logo-yellow/10 dark:bg-logo-yellow/15"
             )}
           >
             {visibleItems.map((item, index) => (
@@ -721,7 +525,7 @@ export function DocumentList({
                 </div>
               </PopoverTrigger>
               <PopoverContent
-                className="z-[99999] w-80 rounded-2xl border-white/60 bg-white/90 p-0 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-zinc-950/90"
+                className="z-[99999] w-80 rounded-2xl border-0 bg-white/90 p-0 shadow-2xl backdrop-blur-xl dark:bg-zinc-950/90"
                 side={isMobile ? "bottom" : "right"}
               >
                 <TrashBox />

@@ -1,5 +1,6 @@
 "use client"
 
+import { isTouchInput } from "@/lib/mobile-focus"
 import { ChangeEvent, useRef, useState } from "react"
 import { useOrganization, useUser } from "@clerk/nextjs"
 import { useQueryClient } from "@tanstack/react-query"
@@ -46,6 +47,7 @@ export function Title({ initialData }: TitleProps) {
   const enableInput = () => {
     setTitle(initialData.title)
     setIsEditing(true)
+    if (isTouchInput()) return
     setTimeout(() => {
       inputRef.current?.focus()
       inputRef.current?.setSelectionRange(0, inputRef.current.value.length)
@@ -83,7 +85,6 @@ export function Title({ initialData }: TitleProps) {
         {isEditing ? (
           <Input
             ref={inputRef}
-            onClick={enableInput}
             onBlur={disabledInput}
             onChange={onChange}
             onKeyDown={onKeyDown}

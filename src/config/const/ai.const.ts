@@ -1,13 +1,6 @@
 import { images } from "@/config/routing/image.route";
 import { AiProviderId, AiSettingsData, ProviderMeta, SystemPromptPreset } from "@/config/types/ai.types";
 
-export type { ProviderMeta, SystemPromptPreset };
-
-export const QUALAI_DEFAULT_MODELS = [
-  "Q.AI 3",
-  "Q.AI 3 Mini",
-];
-
 export const AI_PROVIDERS: Record<AiProviderId, ProviderMeta> = {
   openai: {
     id: "openai",
@@ -64,13 +57,6 @@ export const AI_PROVIDERS: Record<AiProviderId, ProviderMeta> = {
     iconSrc: images.AI.YANDEX,
     placeholderKey: "AQVN...",
     keyHelpUrl: "https://aistudio.yandex.ru",
-  },
-  qualai: {
-    id: "qualai",
-    name: "Q.AI",
-    iconSrc: images.AI.QAI,
-    placeholderKey: "Не требуется",
-    requiresKey: false,
   },
   mock: {
     id: "mock",
@@ -158,11 +144,6 @@ export const DEFAULT_AI_SETTINGS: AiSettingsData = {
       apiKey: "",
       selectedModel: "",
       models: [],
-    },
-    qualai: {
-      apiKey: "",
-      selectedModel: QUALAI_DEFAULT_MODELS[0],
-      models: [...QUALAI_DEFAULT_MODELS],
     },
     mock: {
       apiKey: "",
